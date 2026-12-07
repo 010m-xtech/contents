@@ -1,0 +1,163 @@
+{
+  "_使い方": [
+    "このファイルでスロットの文字・写真を管理します（index.html は触らなくてOK）",
+    "写真は image/ フォルダに入れて、ファイル名を書くだけ（同じ名前で上書きならここも触らなくてOK）",
+    "文字は \" \" の中を書きかえる。最後の項目のあとに , を付けないこと",
+    "料理を増やす：dishes に1つコピーして足し、その id を machines の dishes に書く",
+    "id を Stylebook と同じにすると『こだわりを読む』でその料理が開きます",
+    "price は『1,210円』のように書く（（税込）は自動で付きます）"
+  ],
+  "imageFolder": "image/",
+  "stylebookUrl": "../../023stylebook/684370/",
+  "gasUrl": "あなたの取得したURL",
+  "logo": "logo.png",
+  "seven": "seven.svg",
+  "dishes": {
+    "mentai": {
+      "photo": "mentai.webp",
+      "name": "明太子チーズもちもんじゃ",
+      "cat": "人気No.1",
+      "price": "1,210円",
+      "desc": "濃厚なチーズと明太子、おもちの相性が抜群！当店人気No.1の絶品もんじゃです♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "butakimchi": {
+      "photo": "butakimchi.webp",
+      "name": "豚キムチもんじゃ",
+      "cat": "人気No.2",
+      "price": "1,210円",
+      "desc": "ピリッと辛いキムチと甘みたっぷりの豚バラを香ばしく。やみつき必至のもんじゃです♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "gyusuji": {
+      "photo": "gyusuji.webp",
+      "name": "牛筋ネギもんじゃ",
+      "cat": "人気No.3",
+      "price": "1,320円",
+      "desc": "甘辛く煮込んだ牛筋とこんにゃくの旨みがじゅわっ。たっぷりのネギでさっぱりと♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "camembaby": {
+      "photo": "camembaby.webp",
+      "name": "カマンベビーもんじゃ",
+      "cat": "おすすめ",
+      "price": "990円",
+      "desc": "まるごと1個のカマンベールをとろ〜り溶かして、ベビースターのザクザク食感と一緒に！",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "wcheese": {
+      "photo": "wcheese.webp",
+      "name": "Wチーズもんじゃ",
+      "cat": "もんじゃ",
+      "price": "1,100円",
+      "desc": "とろ〜りのびるチーズと濃厚カマンベールのダブル使い。チーズ好きにはたまらない！",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "butatama": {
+      "photo": "butatama.webp",
+      "name": "ブタ玉",
+      "cat": "お好み焼き",
+      "price": "880円",
+      "desc": "カリッと焼けた豚バラとふんわり生地。ソースの香りにかつお節が踊る王道の味わい♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "ikatama": {
+      "photo": "ikatama.webp",
+      "name": "イカ玉",
+      "cat": "お好み焼き",
+      "price": "880円",
+      "desc": "ぷりっぷりのイカをたっぷり。噛むほどに旨みが広がる、食感が楽しい一枚です♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    },
+    "ebitama": {
+      "photo": "ebitama.webp",
+      "name": "エビ玉",
+      "cat": "お好み焼き",
+      "price": "880円",
+      "desc": "ぷりっとはじけるエビをたっぷりのせた、香ばしさ満点の人気の一枚♪",
+      "pair": [
+        "速達生ビール",
+        "ハイボール"
+      ]
+    }
+  },
+  "truck": {
+    "id": "beer",
+    "reel": "truck.webp",
+    "photo": "beer.webp",
+    "name": "速達生ビール",
+    "cat": "ドリンク",
+    "price": "",
+    "desc": "工場出荷2日以内の新鮮さ。きめ細やかな泡が、熱々の鉄板料理の旨みを最高の状態に引き上げます。",
+    "pair": [
+      "もじゃまるもんじゃ",
+      "明太子チーズもちもんじゃ",
+      "ミックス玉"
+    ]
+  },
+  "machines": {
+    "monja": {
+      "name": "もんじゃ台",
+      "en": "MONJA",
+      "short": "もんじゃ",
+      "desc": "人気No.1から変わりダネまで",
+      "cover": "mentai",
+      "dishes": [
+        "mentai",
+        "butakimchi",
+        "gyusuji",
+        "camembaby",
+        "wcheese"
+      ],
+      "reelPhotos": 3,
+      "jackpot": {
+        "id": "mojyamaru",
+        "photo": "mojyamaru.webp",
+        "name": "もじゃまるもんじゃ",
+        "price": "1,540円",
+        "desc": "店名を冠した当店自慢の欲ばりもんじゃ！豚肉・イカ・明太子・山芋・エリンギ・もち・ごま・チーズの8種の具材をぜいたくに。"
+      }
+    },
+    "okonomi": {
+      "name": "お好み焼き台",
+      "en": "OKONOMIYAKI",
+      "short": "お好み焼き",
+      "desc": "ブタ玉・イカ玉・エビ玉…",
+      "cover": "butatama",
+      "dishes": [
+        "butatama",
+        "ikatama",
+        "ebitama"
+      ],
+      "reelPhotos": 3,
+      "jackpot": {
+        "id": "mixtama",
+        "photo": "mixtama.webp",
+        "name": "ミックス玉",
+        "price": "1,210円",
+        "desc": "豚肉・イカ・エビの人気具材を全部のせ！豚の旨みと、イカとエビのぷりぷり食感が一枚で楽しめる欲ばりな一枚。"
+      }
+    }
+  }
+}

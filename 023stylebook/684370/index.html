@@ -1,1 +1,774 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>もじゃまる Stylebook - 安城のもんじゃ・鉄板焼・お好み焼き</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Shippori Mincho"', '"Noto Serif JP"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            sumi: '#1c1b1a',
+            washi: '#fcfaf6',
+            kinari: '#f4efe6',
+            moja: '#c8322a',
+            mojaDark: '#8f1f19',
+            gold: '#ffcf4a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /*
+      ==========================================================
+      ファイル構成（このフォルダ = contents/023stylebook/684370/）
+        index.html      … このファイル
+        img/            … 料理写真・ロゴ（メニュースロットもここを参照）
+          ○○.webp       … 詳細ページ用（大きい写真）
+          ○○-thumb.webp … 動く〇用（160px角）
+      メニュースロット: contents/032menuslot/684370/index.html
+      写真を差し替えるときは img/ の同じファイル名で上書きするだけでOK
+      ==========================================================
+    */
+    .vertical-rl { writing-mode: vertical-rl; text-orientation: mixed; }
+    .auto-phrase { word-break: auto-phrase; overflow-wrap: break-word; }
+    .text-balance { text-wrap: balance; }
+    .story-body-text {
+      text-align: justify;
+      text-justify: inter-ideograph;
+      word-break: break-all;
+      overflow-wrap: break-word;
+      line-break: strict;
+    }
+
+    /* 墨色の背景 */
+    body {
+      background-color: #120e0b;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.04) 0.8px, transparent 0.8px),
+        linear-gradient(170deg, #241c16 0%, #17120e 50%, #0e0b09 100%);
+      background-size: 18px 18px, 100% 100%;
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .sumi-bg {
+      background-color: #17120e;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(175deg, #231b15 0%, #17120e 50%, #100c0a 100%);
+      background-size: 20px 20px, 100% 100%;
+    }
+    html { scroll-behavior: smooth; }
+
+    .modal-enter { animation: modalFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .magazine-shadow { box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(0, 0, 0, 0.05); }
+
+    .bubble-item { touch-action: none; transition: transform 0.04s ease-out; will-change: transform; }
+    .bubble-item:active { transform: scale(0.93); }
+
+    /* 鉄板のステージ（img/teppan.webp ＋ 鉄のふち） */
+    .teppan-frame {
+      padding: 7px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #8d8882 0%, #4a4642 22%, #2a2725 50%, #5b5651 78%, #9a958f 100%);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .teppan-bg {
+      background-color: #1d1b1a;
+      background-image: url('img/teppan.webp');
+      background-size: cover;
+      background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+    /* 鉄板の熱でゆらめく光と照り返し */
+    .teppan-heat {
+      background:
+        radial-gradient(ellipse at 50% 108%, rgba(255, 105, 25, 0.30), transparent 58%),
+        radial-gradient(ellipse at 15% 100%, rgba(255, 80, 20, 0.16), transparent 40%);
+      animation: heat 3.2s ease-in-out infinite;
+    }
+    @keyframes heat { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .teppan-shine {
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 45%, transparent 60%);
+      background-size: 250% 100%;
+      animation: shine 7s ease-in-out infinite;
+    }
+    @keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+    /* 立ちのぼる湯気 */
+    .steam {
+      position: absolute; bottom: -30px; width: 70px; height: 120px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.10), transparent 65%);
+      filter: blur(6px); animation: steam 6s ease-in infinite; pointer-events: none;
+    }
+    @keyframes steam {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-420px) scale(1.6); opacity: 0; }
+    }
+
+    /* スロットへ誘導する特別な〇（？・スロット） */
+    .special-ring {
+      position: absolute; inset: -5px; border-radius: 9999px;
+      border: 3px solid rgba(255, 207, 74, 0.9);
+      animation: ring 1.6s ease-out infinite; pointer-events: none;
+    }
+    @keyframes ring { 0% { transform: scale(0.95); opacity: 0.95; } 100% { transform: scale(1.35); opacity: 0; } }
+    .q-face {
+      background: radial-gradient(circle at 35% 30%, #ffe27a, #d9a21c 70%, #a8740d);
+      color: #3b2200;
+    }
+    .slot-face {
+      background: radial-gradient(circle at 35% 30%, #ff6a55, #c8322a 70%, #8f1f19);
+      color: #fff;
+    }
+    .wiggle { animation: wiggle 2.4s ease-in-out infinite; }
+    @keyframes wiggle {
+      0%, 70%, 100% { transform: rotate(0); }
+      76% { transform: rotate(-12deg); } 82% { transform: rotate(10deg); } 88% { transform: rotate(-6deg); } 94% { transform: rotate(4deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .special-ring, .wiggle, .teppan-heat, .teppan-shine, .animate-ping { animation: none !important; }
+      .steam { display: none; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col items-center">
+  <div class="w-full max-w-md min-h-screen sumi-bg shadow-2xl relative flex flex-col pb-20 border-x border-white/5 text-stone-900">
+
+    <!-- トップヘッダー -->
+    <header class="sticky top-0 z-30 bg-[#17120e]/92 backdrop-blur-md border-b border-white/10 px-4 py-2.5 flex items-center justify-center gap-3 shadow-sm">
+      <img src="img/logo.png" alt="もじゃまる" width="40" height="43" class="h-10 w-auto shrink-0">
+      <div class="min-w-0 text-left">
+        <span class="text-[10px] tracking-[0.22em] text-white/80 font-serif font-semibold block truncate leading-tight">安城のもんじゃ・鉄板焼・お好み焼き</span>
+        <h1 class="font-serif text-lg font-bold text-white tracking-wider drop-shadow-sm truncate leading-snug">もじゃまる Stylebook</h1>
+      </div>
+    </header>
+
+    <!-- トップ画面（1ページ構成：鉄板の動く〇 → 紹介文 → メニュー一覧） -->
+    <main id="viewTop" class="flex-1 px-3 pt-3 space-y-4">
+
+      <!-- 動く〇のステージ（背景は鉄板） -->
+      <section class="relative rounded-2xl bg-[#f6f1e8] p-2.5 pt-3 overflow-hidden border border-white/80 shadow-lg">
+        <div class="flex justify-between items-baseline mb-2 px-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-moja animate-ping"></span>
+            <span class="text-xs font-bold tracking-widest text-moja font-serif">公開中！名物と逸品</span>
+          </div>
+          <span class="text-[11px] text-[#8a5a2b] font-bold font-serif">動く〇をタップしてね☝</span>
+        </div>
+
+        <div class="teppan-frame">
+          <div id="bubbleStage" style="height: 500px; min-height: 500px;" class="teppan-bg relative w-full rounded-lg overflow-hidden cursor-grab active:cursor-grabbing">
+            <div class="teppan-heat absolute inset-0 pointer-events-none"></div>
+            <div class="teppan-shine absolute inset-0 pointer-events-none"></div>
+            <span class="steam" style="left:12%;animation-delay:0s"></span>
+            <span class="steam" style="left:48%;animation-delay:2.1s"></span>
+            <span class="steam" style="left:78%;animation-delay:4.2s"></span>
+            <div id="bubblesContainer" class="absolute inset-0"></div>
+          </div>
+        </div>
+
+        <p class="mt-2 text-[10.5px] text-stone-600 font-serif text-center leading-relaxed">
+          <span class="inline-block w-3 h-3 rounded-full q-face align-[-2px] mr-0.5"></span>？や
+          <span class="inline-block w-3 h-3 rounded-full slot-face align-[-2px] mx-0.5"></span>スロットの〇は<b class="text-moja">メニュースロット</b>で遊べます
+        </p>
+      </section>
+
+      <!-- お店紹介（3行） -->
+      <section class="bg-washi/95 rounded-xl px-2 py-3.5 border border-black/10 shadow-md">
+        <p class="font-serif text-center text-[10.6px] min-[375px]:text-[11.4px] sm:text-[12.5px] text-stone-800 leading-[1.9] font-medium tracking-normal">
+          <span class="block whitespace-nowrap">安城のもんじゃ・お好み焼き・鉄板焼なら「もじゃまる」。</span>
+          <span class="block whitespace-nowrap">熱々の鉄板を囲んで、ワイワイ楽しむのが醍醐味です。</span>
+          <span class="block whitespace-nowrap">自慢のおすすめをご覧ください。</span>
+        </p>
+      </section>
+
+      <!-- メニュー一覧（四角いタイルでカテゴリごとに表示） -->
+      <section id="menuSection" class="pb-6">
+        <div class="flex items-center justify-between px-1 mb-1">
+          <h2 class="font-serif text-white font-bold tracking-[0.25em] text-[15px]">メニュー一覧</h2>
+          <span class="text-[10px] text-white/60 font-serif">※注文はできません／価格は税込</span>
+        </div>
+        <div id="menuCardsList" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <!-- 詳細モーダル -->
+    <div id="detailModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div id="modalCard" class="bg-washi w-full max-w-md rounded-2xl overflow-hidden magazine-shadow relative my-auto modal-enter border border-stone-200 flex flex-col max-h-[92vh]">
+
+        <button onclick="closeModal()" aria-label="閉じる" class="absolute top-3.5 right-3.5 z-30 w-8 h-8 rounded-full bg-stone-100/90 backdrop-blur-sm flex items-center justify-center hover:bg-stone-200 text-stone-700 transition-colors shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <div class="overflow-y-auto flex-1 p-3.5 sm:p-4 space-y-3 font-serif">
+          <div class="border-b border-stone-200 pb-2 pr-8">
+            <span id="modalBadge" class="hidden mb-1 bg-moja text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider"></span>
+            <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-sumi tracking-tight leading-snug auto-phrase text-balance"></h2>
+            <div class="flex items-baseline justify-between gap-2 mt-0.5">
+              <p id="modalSub" class="text-[11px] text-stone-500 leading-snug auto-phrase"></p>
+              <p id="modalPrice" class="text-sm font-bold text-moja whitespace-nowrap"></p>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden shadow-sm bg-stone-900">
+            <img id="modalImage" alt="料理写真" decoding="async" class="w-full h-full object-cover">
+            <div class="absolute top-2.5 right-2.5 max-w-[55%] max-h-[calc(100%-1.25rem)] w-fit h-fit bg-black/65 backdrop-blur-sm px-2.5 py-2 rounded-lg border border-white/20 text-white shadow-lg pointer-events-none flex items-center justify-center">
+              <p id="modalVerticalPoem" class="vertical-rl text-[11px] sm:text-xs font-medium tracking-[0.18em] leading-[1.75] select-none whitespace-pre"></p>
+            </div>
+          </div>
+
+          <div class="bg-kinari/70 p-3 sm:p-3.5 rounded-xl border border-stone-200/80">
+            <p id="modalStory" class="story-body-text text-xs sm:text-[13px] text-stone-700 leading-[1.85] whitespace-pre-line w-full block"></p>
+          </div>
+
+          <!-- 詳細からもスロットへ -->
+          <a href="../../032menuslot/684370/" onclick="goSlot(event, 'modal')" class="flex items-center gap-3 bg-[#2b2927] rounded-xl p-2.5 text-white active:scale-[0.98] transition-all">
+            <span class="w-11 h-11 rounded-full q-face border-2 border-white flex items-center justify-center font-black text-xl shrink-0 wiggle">？</span>
+            <span class="flex-1 text-[12px] leading-snug">まよったら<b class="text-gold">スロットで決める？</b><br><span class="text-white/70 text-[10.5px]">次の一皿をメニュースロットで</span></span>
+          </a>
+        </div>
+
+        <div class="p-3 bg-stone-50 border-t border-stone-200 flex gap-2">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-sumi text-white text-xs font-serif font-bold tracking-wider hover:bg-stone-800 active:scale-95 transition-all cursor-pointer">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener("unhandledrejection", (event) => {
+      if (event.reason && (event.reason.name === "NotSupportedError" || event.reason.name === "AbortError" || String(event.reason).includes("Failed to load"))) {
+        event.preventDefault();
+      }
+    });
+
+    // ==========================================
+    // ログ記録用設定
+    // ★もじゃまる用のGASウェブアプリURLを貼り付けてください（未設定の間は送信しません）★
+    // ==========================================
+    const GAS_URL = "あなたの取得したURL";
+
+    function sendLog(eventType, target) {
+      if (!GAS_URL || GAS_URL.includes("あなたの取得したURL")) return;
+      const data = { eventType: eventType, target: target, userInfo: navigator.userAgent };
+      try {
+        fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(data)
+        }).catch(error => console.warn("ログ送信エラー(ネットワーク依存):", error));
+      } catch (e) {
+        console.warn("ログ送信処理エラー:", e);
+      }
+    }
+    window.addEventListener("DOMContentLoaded", () => { sendLog("login", "index_page"); });
+
+    // メニュースロットのURL（このフォルダから見た相対パス）
+    const SLOT_URL = "../../032menuslot/684370/";
+    const FALLBACK_IMG = "https://placehold.co/600x450/2b2927/fff?text=もじゃまる";
+
+    // ==========================================
+    // メニュー一覧のカテゴリ（表示順）
+    //   menuData の category をここのキーにすると、そのカテゴリに並びます
+    // ==========================================
+    const CATEGORIES = [
+      { key: "monja",   label: "もんじゃ",     en: "MONJA" },
+      { key: "okonomi", label: "お好み焼き",   en: "OKONOMIYAKI" },
+      { key: "other",   label: "ドリンク・お店", en: "DRINK & ABOUT" }
+    ];
+
+    // ==========================================
+    // メニューデータ（写真は img/ フォルダ）
+    //   image: 詳細用 / thumb: 動く〇用
+    //   ※ID は メニュースロット側と共通（変更するときは両方そろえる）
+    // ==========================================
+    const menuData = [
+      {
+        id: "mentai",
+        category: "monja",
+        badge: "人気No.1",
+        title: "明太子チーズもちもんじゃ",
+        sub: "明太子・チーズ・もち",
+        price: "1,210円",
+        verticalPoem: "とろけるチーズと\n明太子の名コンビ",
+        image: "img/mentai.webp",
+        thumb: "img/mentai-thumb.webp",
+        story: "本格的なもんじゃ焼きを楽しめる当店では、人気No.1の明太子チーズもんじゃが絶品！濃厚なチーズと明太子、おもちの相性が抜群です♪"
+      },
+      {
+        id: "butakimchi",
+        category: "monja",
+        badge: "人気No.2",
+        title: "豚キムチもんじゃ",
+        sub: "豚肉・キムチ",
+        price: "1,210円",
+        verticalPoem: "ピリ辛と旨みが\nあとを引く",
+        image: "img/butakimchi.webp",
+        thumb: "img/butakimchi-thumb.webp",
+        story: "ピリッと辛いキムチと、甘みたっぷりの豚バラ肉を鉄板で香ばしく焼き上げた、やみつき必至のもんじゃ。ビールやハイボールとの相性も抜群です♪"
+      },
+      {
+        id: "gyusuji",
+        category: "monja",
+        badge: "人気No.3",
+        title: "牛筋ネギもんじゃ",
+        sub: "ネギ・すじこんにゃく",
+        price: "1,320円",
+        verticalPoem: "煮込んだ旨みが\nじゅわっと広がる",
+        image: "img/gyusuji.webp",
+        thumb: "img/gyusuji-thumb.webp",
+        story: "甘辛く煮込んだ牛筋とこんにゃくの旨みが、もんじゃにじゅわっと溶け込む一品。たっぷりのネギでさっぱりと、最後のひと口までおいしく楽しめます♪"
+      },
+      {
+        id: "camembaby",
+        category: "monja",
+        badge: "おすすめ",
+        title: "カマンベビーもんじゃ",
+        sub: "カマンベールチーズ・ベビースター",
+        price: "990円",
+        verticalPoem: "まるごと一個の\nしあわせ",
+        image: "img/camembaby.webp",
+        thumb: "img/camembaby-thumb.webp",
+        story: "他のお店にはない絶品メニュー！！まさに1.5倍の幸せ！赤字覚悟の豪華食材をぜひお試しください◎\nまるごと1個のカマンベールを鉄板でとろ〜り溶かして、ベビースターのザクザク食感と一緒にどうぞ。チーズがのびる瞬間は思わず写真を撮りたくなる、見た目も楽しい一皿です！"
+      },
+      {
+        id: "shop",
+        shortTitle: "もじゃまるについて",
+        category: "other",
+        badge: "",
+        title: "もじゃまるについて",
+        sub: "安城で美味しいもんじゃと鉄板焼、お好み焼きが味わえる",
+        price: "",
+        verticalPoem: "鉄板を囲んで\nワイワイと",
+        image: "img/shop.webp",
+        thumbSquare: "img/shop-square.webp",
+        thumb: "img/shop-thumb.webp",
+        story: "安城でもんじゃ焼き・お好み焼き・鉄板焼を楽しむなら「もじゃまる」へ。熱々の鉄板を囲んで、焼くところから一緒にワイワイ楽しめるのが鉄板料理の醍醐味。定番の人気メニューから、他のお店にはないオリジナルメニューまで取りそろえて、みなさまのご来店をお待ちしています。"
+      },
+      {
+        id: "beer",
+        shortTitle: "速達生ビール",
+        category: "other",
+        badge: "",
+        title: "厳格な審査をクリアした速達生ビール",
+        sub: "工場出荷2日以内の新鮮さ。徹底品質管理が生み出す究極の一杯",
+        price: "",
+        verticalPoem: "新鮮さとクリーミーな泡に\nなめらかな口当たり。",
+        image: "img/beer.webp",
+        thumb: "img/beer-thumb.webp",
+        story: "工場出荷2日以内の新鮮さ。グラスの洗浄、サーバーの温度管理、ガス圧の調整に至るまで一切の妥協を許さないこだわりの生ビール。きめ細やかなシルキーな泡が、熱々のもんじゃや鉄板焼の旨みを最高の状態に引き上げます。"
+      },
+      {
+        id: "wcheese",
+        category: "monja",
+        badge: "",
+        title: "Wチーズもんじゃ",
+        sub: "チーズ・カマンベールチーズ",
+        price: "1,100円",
+        verticalPoem: "チーズ好きに\nささげる一皿",
+        image: "img/wcheese.webp",
+        thumb: "img/wcheese-thumb.webp",
+        story: "とろ〜りのびるチーズと、濃厚でクリーミーなカマンベールのダブル使い！チーズ好きにはたまらない、鉄板の上でとろけ合う贅沢なもんじゃです♪"
+      },
+      {
+        id: "mojyamaru",
+        category: "monja",
+        badge: "看板メニュー",
+        title: "もじゃまるもんじゃ",
+        sub: "豚肉・イカ・明太子・山芋・エリンギ・もち・ごま・チーズ",
+        price: "1,540円",
+        verticalPoem: "八種の具材で\n欲ばりに",
+        image: "img/mojyamaru.webp",
+        thumb: "img/mojyamaru-thumb.webp",
+        story: "店名を冠した、当店自慢の欲ばりもんじゃ！豚肉・イカ・明太子・山芋・エリンギ・もち・ごま・チーズと、8種の具材をぜいたくに詰め込みました。ひと口ごとに違うおいしさが楽しめる、迷ったらコレの看板メニューです♪"
+      },
+      {
+        id: "butatama",
+        shortTitle: "ブタ玉",
+        category: "okonomi",
+        badge: "",
+        title: "お好み焼き：ブタ玉",
+        sub: "大盛り +330円",
+        price: "880円",
+        verticalPoem: "ソースの香りに\nかつお節が踊る",
+        image: "img/butatama.webp",
+        thumb: "img/butatama-thumb.webp",
+        story: "カリッと焼けた豚バラと、ふんわり生地の定番お好み焼き。ジュワッと焦げるソースの香りに、かつお節が踊る王道の味わいです♪"
+      },
+      {
+        id: "ikatama",
+        shortTitle: "イカ玉",
+        category: "okonomi",
+        badge: "",
+        title: "お好み焼き：イカ玉",
+        sub: "大盛り +330円",
+        price: "880円",
+        verticalPoem: "ぷりっと\n噛むほどに旨い",
+        image: "img/ikatama.webp",
+        thumb: "img/ikatama-thumb.webp",
+        story: "ぷりっぷりのイカをたっぷり入れた、食感が楽しいお好み焼き。噛むほどにイカの旨みが広がり、ソースとマヨネーズとの相性も抜群です♪"
+      },
+      {
+        id: "ebitama",
+        shortTitle: "エビ玉",
+        category: "okonomi",
+        badge: "",
+        title: "お好み焼き：エビ玉",
+        sub: "大盛り +330円",
+        price: "880円",
+        verticalPoem: "はじけるエビの\n甘みと香ばしさ",
+        image: "img/ebitama.webp",
+        thumb: "img/ebitama-thumb.webp",
+        story: "ぷりっとはじけるエビをたっぷりのせた、香ばしさ満点のお好み焼き。鉄板で焼けたエビの甘みとソースの香りが広がる、子どもから大人まで人気の一枚です♪"
+      },
+      {
+        id: "mixtama",
+        shortTitle: "ミックス玉",
+        category: "okonomi",
+        badge: "",
+        title: "お好み焼き：ミックス玉",
+        sub: "豚肉・イカ・エビ／大盛り +330円",
+        price: "1,210円",
+        verticalPoem: "人気の具材を\nぜんぶのせ",
+        image: "img/mixtama.webp",
+        thumb: "img/mixtama-thumb.webp",
+        story: "豚肉・イカ・エビの人気具材を全部のせした、ぜいたくなお好み焼き！豚の旨み、イカとエビのぷりぷり食感が一枚で楽しめる、迷ったらコレの欲ばりメニューです♪"
+      }
+    ];
+
+    // 動く〇にまぜる「スロットへ行く〇」
+    const specialBubbles = [
+      { id: "slot_q", kind: "q", label: "？", small: "なに食べる？" },
+      { id: "slot_s", kind: "slot", label: "🎰", small: "スロット" }
+    ];
+
+    // ==========================================
+    // 動く〇（エアホッケー風の物理シミュレーション）
+    // ==========================================
+    let bubbles = [];
+    let animationFrameId = null;
+    let stageWidth = 320;
+    let stageHeight = 500;
+    const BUBBLE_RADIUS = 33;          // 料理の〇：直径66px
+    const SPECIAL_RADIUS = 44;         // ？・スロットの〇：直径88px（目立たせる）
+
+    class DynamicBubble {
+      constructor(data, index, total) {
+        this.data = data;
+        this.radius = data.kind ? SPECIAL_RADIUS : BUBBLE_RADIUS;
+
+        const padding = 10;
+        const cols = 4;
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+        const usableW = Math.max(160, stageWidth - padding * 2 - this.radius * 2);
+        const usableH = Math.max(180, stageHeight - padding * 2 - this.radius * 2);
+        this.x = padding + this.radius + col * (usableW / (cols - 1 || 1)) + (Math.random() * 6 - 3);
+        this.y = padding + this.radius + row * (usableH / Math.max(1, Math.ceil(total / cols) - 1)) + (Math.random() * 6 - 3);
+
+        this.baseSpeed = 0.85 + Math.random() * 0.35;
+        const angle = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(angle) * this.baseSpeed;
+        this.vy = Math.sin(angle) * this.baseSpeed;
+
+        this.isDragging = false;
+        this.dragStartX = 0;
+        this.dragStartY = 0;
+        this.hasMoved = false;
+
+        this.element = document.createElement("div");
+        this.element.className = "bubble-item absolute select-none cursor-pointer";
+        this.element.style.width = `${this.radius * 2}px`;
+        this.element.style.height = `${this.radius * 2}px`;
+        if (data.kind) this.element.style.zIndex = "5";
+
+        if (data.kind) {
+          // スロットへ行く特別な〇
+          const face = data.kind === "q" ? "q-face" : "slot-face";
+          const big = data.kind === "q" ? "text-[40px] font-black" : "text-[32px]";
+          this.element.innerHTML = `
+            <span class="special-ring"></span>
+            <div class="relative w-full h-full rounded-full ${face} border-[3px] border-white shadow-[0_6px_14px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center leading-none">
+              <span class="${big} leading-none" style="font-family:sans-serif">${data.label}</span>
+              <span class="text-[10.5px] font-bold mt-0.5 tracking-tight font-serif">${data.small}</span>
+            </div>`;
+        } else {
+          this.element.innerHTML = `
+            <div class="relative w-full h-full rounded-full bg-white p-[2.5px] shadow-[0_6px_14px_rgba(0,0,0,0.6)] border-2 border-white hover:border-moja transition-all overflow-hidden flex items-center justify-center">
+              <img src="${data.thumb}" alt="${data.title}" width="160" height="160" decoding="async" class="w-full h-full object-cover rounded-full pointer-events-none filter saturate-[1.08]" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">
+            </div>`;
+        }
+        this.setupEvents();
+      }
+
+      setupEvents() {
+        let startClientX = 0;
+        let startClientY = 0;
+
+        const onPointerDown = (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          this.isDragging = true;
+          this.hasMoved = false;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          this.dragStartX = e.clientX;
+          this.dragStartY = e.clientY;
+        };
+        const onPointerMove = (e) => {
+          if (!this.isDragging) return;
+          const dx = e.clientX - this.dragStartX;
+          const dy = e.clientY - this.dragStartY;
+          if (Math.hypot(e.clientX - startClientX, e.clientY - startClientY) > 6) this.hasMoved = true;
+          this.x += dx;
+          this.y += dy;
+          this.vx = dx * 0.35;
+          this.vy = dy * 0.35;
+          this.dragStartX = e.clientX;
+          this.dragStartY = e.clientY;
+        };
+        const onPointerUp = () => { this.isDragging = false; };
+        const onClick = (e) => {
+          if (this.hasMoved) return;
+          if (this.data.kind) {
+            sendLog("bubble_click", this.data.id);
+            goSlot(e, "bubble_" + this.data.id);
+            return;
+          }
+          sendLog("bubble_click", this.data.id);
+          openModal(this.data.id);
+        };
+
+        this.element.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+        this.element.addEventListener("click", onClick);
+      }
+
+      update() {
+        if (!this.isDragging) {
+          let speed = Math.hypot(this.vx, this.vy);
+          if (speed < 0.05) {
+            const angle = Math.random() * Math.PI * 2;
+            this.vx = Math.cos(angle) * this.baseSpeed;
+            this.vy = Math.sin(angle) * this.baseSpeed;
+            speed = this.baseSpeed;
+          }
+          if (speed > this.baseSpeed) {
+            this.vx *= 0.985;
+            this.vy *= 0.985;
+          } else if (speed < this.baseSpeed * 0.9) {
+            const ratio = this.baseSpeed / speed;
+            this.vx = this.vx * 0.98 + (this.vx * ratio) * 0.02;
+            this.vy = this.vy * 0.98 + (this.vy * ratio) * 0.02;
+          }
+          this.x += this.vx;
+          this.y += this.vy;
+
+          const leftWall = this.radius, rightWall = stageWidth - this.radius;
+          const topWall = this.radius, bottomWall = stageHeight - this.radius;
+          if (this.x < leftWall) { this.x = leftWall; this.vx = Math.abs(this.vx); }
+          else if (this.x > rightWall) { this.x = rightWall; this.vx = -Math.abs(this.vx); }
+          if (this.y < topWall) { this.y = topWall; this.vy = Math.abs(this.vy); }
+          else if (this.y > bottomWall) { this.y = bottomWall; this.vy = -Math.abs(this.vy); }
+        }
+        this.element.style.transform = `translate3d(${this.x - this.radius}px, ${this.y - this.radius}px, 0)`;
+      }
+    }
+
+    function resolveBubbleCollisions() {
+      for (let i = 0; i < bubbles.length; i++) {
+        for (let j = i + 1; j < bubbles.length; j++) {
+          const b1 = bubbles[i], b2 = bubbles[j];
+          const dx = b2.x - b1.x, dy = b2.y - b1.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b1.radius + b2.radius;
+          if (dist < minDist && dist > 0) {
+            const overlap = (minDist - dist) * 0.5;
+            const nx = dx / dist, ny = dy / dist;
+            if (!b1.isDragging) { b1.x -= nx * overlap; b1.y -= ny * overlap; }
+            if (!b2.isDragging) { b2.x += nx * overlap; b2.y += ny * overlap; }
+            const kx = b1.vx - b2.vx, ky = b1.vy - b2.vy;
+            const p = nx * kx + ny * ky;
+            if (!b1.isDragging) { b1.vx -= p * nx * 0.98; b1.vy -= p * ny * 0.98; }
+            if (!b2.isDragging) { b2.vx += p * nx * 0.98; b2.vy += p * ny * 0.98; }
+          }
+        }
+      }
+    }
+
+    function startBubbleLoop() {
+      const topView = document.getElementById("viewTop");
+      function loop() {
+        if (!document.hidden && !topView.classList.contains("hidden")) {
+          resolveBubbleCollisions();
+          bubbles.forEach(b => b.update());
+        }
+        animationFrameId = requestAnimationFrame(loop);
+      }
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      animationFrameId = requestAnimationFrame(loop);
+    }
+
+    function initFloatingBubbles() {
+      const stage = document.getElementById("bubbleStage");
+      const container = document.getElementById("bubblesContainer");
+      if (!stage || !container) return;
+      container.innerHTML = "";
+      bubbles = [];
+      stageWidth = stage.clientWidth || 320;
+      stageHeight = stage.clientHeight || 500;
+
+      // 料理の〇の間に、スロットへ行く〇をまぜる
+      const list = menuData.slice();
+      list.splice(1, 0, specialBubbles[0]);
+      list.splice(8, 0, specialBubbles[1]);
+
+      list.forEach((item, index) => {
+        const bubble = new DynamicBubble(item, index, list.length);
+        bubbles.push(bubble);
+        container.appendChild(bubble.element);
+      });
+      startBubbleLoop();
+    }
+
+    // ==========================================
+    // メニュー一覧
+    // ==========================================
+    function renderMenuCards() {
+      const container = document.getElementById("menuCardsList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const items = menuData.filter(m => m.category === cat.key);
+        if (!items.length) return;
+
+        const block = document.createElement("div");
+        block.innerHTML = `
+          <div class="flex items-baseline gap-2 px-1 mb-1.5 border-b border-white/15 pb-1">
+            <h3 class="font-serif font-bold text-gold text-[14px] tracking-[0.2em]">${cat.label}</h3>
+            <span class="text-[9.5px] text-white/45 tracking-[0.25em]">${cat.en}</span>
+            <span class="ml-auto text-[10px] text-white/50">${items.length}品</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2"></div>`;
+        const grid = block.querySelector(".grid");
+
+        items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "group bg-white rounded-lg overflow-hidden shadow-sm active:scale-[0.96] transition-all cursor-pointer flex flex-col";
+          const badge = item.badge
+            ? `<span class="absolute top-1 left-1 bg-moja text-white text-[8.5px] font-bold px-1.5 py-[1px] rounded-full shadow">${item.badge}</span>`
+            : "";
+          card.innerHTML = `
+            <div class="w-full aspect-square relative bg-stone-200 overflow-hidden">
+              <img src="${item.thumbSquare || item.image}" alt="${item.title}" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">
+              ${badge}
+            </div>
+            <div class="px-1 pt-1 pb-1.5 flex-1 flex flex-col items-center justify-between text-center">
+              <h4 class="font-serif font-bold text-sumi text-[10.5px] leading-[1.35] line-clamp-2 auto-phrase">${item.shortTitle || item.title}</h4>
+              <p class="text-[10px] font-bold text-moja mt-0.5">${item.price || "&nbsp;"}</p>
+            </div>`;
+          card.addEventListener("click", () => {
+            sendLog("menu_click", item.id);
+            openModal(item.id);
+          });
+          grid.appendChild(card);
+        });
+        container.appendChild(block);
+      });
+    }
+
+    // ==========================================
+    // 詳細モーダル
+    // ==========================================
+    function openModal(id) {
+      const item = menuData.find(m => m.id === id);
+      if (!item) return;
+
+      const badge = document.getElementById("modalBadge");
+      badge.textContent = item.badge;
+      badge.classList.toggle("hidden", !item.badge);
+      badge.classList.toggle("inline-block", !!item.badge);
+      document.getElementById("modalTitle").innerText = item.title;
+      document.getElementById("modalSub").innerText = item.sub || "";
+      document.getElementById("modalPrice").innerText = item.price ? `${item.price}（税込）` : "";
+
+      const modalImg = document.getElementById("modalImage");
+      modalImg.onerror = () => { modalImg.onerror = null; modalImg.src = FALLBACK_IMG; };
+      modalImg.src = item.image;
+      modalImg.alt = item.title;
+
+      document.getElementById("modalStory").innerText = item.story;
+      document.getElementById("modalVerticalPoem").innerText = item.verticalPoem;
+
+      document.getElementById("detailModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("detailModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+    }
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeModal();
+    });
+
+    window.addEventListener("resize", () => {
+      const stage = document.getElementById("bubbleStage");
+      if (stage) {
+        stageWidth = stage.clientWidth || 320;
+        stageHeight = stage.clientHeight || 500;
+      }
+    });
+
+    // ==========================================
+    // メニュースロットへ移動（同じタブで開く）
+    // ==========================================
+    function goSlot(event, from) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      sendLog("slot_click", from);
+      window.location.href = SLOT_URL;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initFloatingBubbles();
+      renderMenuCards();
+
+      // メニュースロットから「Stylebookで見る」で来たとき：?item=ID の詳細を開く
+      const params = new URLSearchParams(window.location.search);
+      const itemId = params.get("item");
+      if (itemId && menuData.some(m => m.id === itemId)) {
+        sendLog("from_slot", itemId);
+        openModal(itemId);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -967,6 +966,37 @@ html.lockplay #s-q,html.lockplay #s-decide{height:calc(100svh - var(--fTop) - va
 .opt .ic, .tc-sym, .mini-screen, .r-hero, .pay-row .ic, .tb-syms b, #d-prev > div{background:#000 !important}
 .tc-sym .sym{border-radius:50%}
 .opt .ic .sym, .pay-row .ic .sym, .tb-syms b .sym{border-radius:inherit}
+
+/* ===== 画面固定（どこをスライドしても動かない） ===== */
+html,body{position:fixed; inset:0; width:100%; height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}
+/* ===== 遊ぶ画面をコンパクトに（絵柄を大きく） ===== */
+#s-play .topbar{margin-bottom:4px}
+#s-play .topbar button{padding:5px 12px; font-size:11px}
+#s-play .monitor{min-height:90px}
+#s-play .trim{height:8px !important}
+#s-play .deck{padding:6px 14px 8px !important}
+#s-play .stops{padding:2px 18px 0 !important}
+#s-play .stopwrap{width:56px; height:56px}
+#s-play .btn3d.stop{width:46px; height:46px !important; font-size:10px !important}
+#s-play .stopwrap::before{inset:-10px}
+#s-play .startrow{margin-top:8px !important; padding:0 20px 2px !important; gap:10px}
+#s-play .start{height:42px !important; font-size:17px !important; border-radius:9px !important}
+#s-play .credit{font-size:9px}
+#s-play .credit b{font-size:16px}
+/* ===== カードの下のボタン（コンパクト） ===== */
+.cardBtns{padding:8px 10px 6px !important}
+.cb-links{display:flex; gap:8px; justify-content:center; margin-bottom:6px}
+.cb-links .cb-link{margin:0; flex:1; text-align:center; font-size:12px; padding:7px 4px}
+.cb-link.cb-back{color:#f6f1ea; border-color:rgba(255,255,255,.35)}
+.cb-note{margin-bottom:6px !important; font-size:11px !important}
+.cb-row button{padding:11px 8px !important; font-size:14px !important}
+.tcard .tc-title{min-width:0; flex:1}
+.tcard .tc-name{overflow:hidden}
+/* 上の「選びなおす／Stylebookに戻る」はモニターの上に重ねて、演出のスペースを広げる */
+#s-play .wrap{position:relative}
+#s-play .topbar{position:absolute; top:8px; left:0; right:0; z-index:6; margin:0 !important; pointer-events:none}
+#s-play .topbar > *{pointer-events:auto}
+#s-play .topbar button,#s-play #p-book{background:rgba(0,0,0,.55) !important; border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:5px 11px !important; font-size:11px !important; color:#fff !important; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
 </style>
 </head>
 <body data-m="monja">
@@ -1024,7 +1054,7 @@ html.lockplay #s-q,html.lockplay #s-decide{height:calc(100svh - var(--fTop) - va
   <div class="wrap">
     <div class="topbar">
       <button id="p-redo">‹ 台を選びなおす</button>
-      <a href="../../023stylebook/684370/" style="margin-left:auto;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none">Stylebookへ ›</a>
+      <a id="p-book" href="../../023stylebook/684370/" style="margin-left:auto;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none">‹ Stylebookに戻る</a>
     </div>
     <div class="scene">
       <div class="cabinet" id="cab">
@@ -1072,7 +1102,10 @@ html.lockplay #s-q,html.lockplay #s-decide{height:calc(100svh - var(--fTop) - va
   <div class="cardClip"><div class="tcard" id="tcard"></div></div>
   <div class="cardFlash" id="cardFlash"></div>
   <div class="cardBtns" id="cardBtns">
-    <a class="cb-link" id="c-detail" href="../../023stylebook/684370/">この料理のこだわりを読む ›</a>
+    <div class="cb-links">
+      <a class="cb-link" id="c-detail" href="../../023stylebook/684370/">この料理のこだわり ›</a>
+      <a class="cb-link cb-back" id="c-book" href="../../023stylebook/684370/">‹ Stylebookに戻る</a>
+    </div>
     <div class="cb-note">この画面を店員さんに見せてください</div>
     <div class="cb-row"><button class="b-sec" id="c-redo">選びなおす</button><button class="b-pri" id="c-again">もう一回まわす</button></div>
   </div>
@@ -1464,6 +1497,9 @@ addEventListener("resize", fitScreen);
 document.documentElement.classList.add("lockplay");
 // 遊ぶ画面では、スクロールや引っぱりで画面が動かないようにする
 document.addEventListener("touchmove", e=>{ if(document.documentElement.classList.contains("lockplay")) e.preventDefault(); }, {passive:false});
+["gesturestart","gesturechange","dblclick"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
+let lastTouchEnd = 0;
+document.addEventListener("touchend", e=>{ const n = Date.now(); if(n - lastTouchEnd < 300 && !e.target.closest("a")) e.preventDefault(); lastTouchEnd = n; }, {passive:false});
 
 function decide(){
   const M = MACHINES[ans.m];
@@ -1505,9 +1541,10 @@ function fitPlay(){
   const root = document.documentElement;
   root.style.setProperty("--cell", "58px");
   const avail = sc.clientHeight;
-  const others = $("#s-play .topbar").offsetHeight + 6 + $("#s-play .trim").offsetHeight + $("#s-play .deck").offsetHeight + 24;
-  const monWant = Math.max(avail*.42, 200);
-  const cell = Math.max(34, Math.min(58, Math.floor((avail - others - monWant)/3)));
+  const others = $("#s-play .trim").offsetHeight + $("#s-play .deck").offsetHeight + 24;
+  // 演出（上のモニター）と絵柄のバランス：モニターは画面の約1/3を確保し、残りで絵柄をできるだけ大きく
+  const monWant = Math.max(avail*.34, 150);
+  const cell = Math.max(60, Math.min(96, Math.floor((avail - others - monWant)/3)));
   root.style.setProperty("--cell", cell+"px");
   if(reels.length) render();
 }
@@ -1942,6 +1979,13 @@ let cardNo = 0;
 // 台ごとのカードの色（料理）
 const THEME_MONJA   = {cA:"#ffb347", cB:"#7a3a06", cC:"#fff0d6", bg1:"#fff8ec", bg2:"#f6d9a8", ink:"#2b1403", plate1:"#8a4208", plate2:"#2e1402", pt:"#fff2dc"};
 const THEME_OKONOMI = {cA:"#ff7a5c", cB:"#7a1a08", cC:"#ffe0d6", bg1:"#fff5f0", bg2:"#f6cdbf", ink:"#2d0a03", plate1:"#9a2a10", plate2:"#3a0c04", pt:"#ffece4"};
+// 料理名が長いときは1行におさまるまで文字を小さくする
+function fitCardName(card){
+  const nm = card.querySelector(".tc-name"); if(!nm) return;
+  nm.style.whiteSpace = "nowrap"; nm.style.fontSize = "";
+  let fs = parseFloat(getComputedStyle(nm).fontSize);
+  while(nm.clientWidth && nm.scrollWidth > nm.clientWidth + 1 && fs > 11){ fs -= 0.5; nm.style.fontSize = fs + "px"; }
+}
 function showCard(id, rare){
   const it = rare ? null : ITEMS[id];
   const photo = rare ? RARE.dish : (it.card || it.img);
@@ -1949,6 +1993,7 @@ function showCard(id, rare){
   const price = rare ? RARE.price : it.price;
   const detail = rare ? RARE.detail : (it.detail || id);
   $("#c-detail").href = STYLEBOOK_URL + "?item=" + detail;
+  $("#c-book").href = STYLEBOOK_URL;
   cardNo++;
   const st = $("#cardStage"), card = $("#tcard");
   card.className = "tcard " + (rare ? "ur" : "r");
@@ -1985,7 +2030,8 @@ function showCard(id, rare){
   setTimeout(()=>{
     // 枠の内側いっぱいになる大きさを計算
     const fi = $("#frameInner").getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-    const sc = Math.min((fi.width-16)/w, (fi.height-112)/h);
+    const bh = $("#cardBtns").offsetHeight + 18;   // 下のボタンと重ならないように
+    const sc = Math.min((fi.width-16)/w, (fi.height-bh-12)/h);
     card.style.setProperty("--s", sc.toFixed(3));
     card.style.setProperty("--ty", ((h*sc-h)/2 + 8).toFixed(1)+"px");
     card.dataset.t0 = performance.now();
@@ -1996,6 +2042,7 @@ function showCard(id, rare){
     setTimeout(()=>{
       // ② 真横になった瞬間に表へ入れかえて、残りを回しきる
       card.classList.remove("showback"); void card.offsetWidth;
+      fitCardName(card);
       st.classList.add("out"); card.classList.remove("flip1");
       const f=$("#cardFlash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
       sfx.fanfare(rare); buzz([40,60,90]); if(rare) confetti(60);
@@ -2463,6 +2510,7 @@ function sendLog(eventType, target){
 /* 起動（menu.json を読んでから始める） */
 buildSprite();
 loadData().then(()=>{
+  $("#p-book").href = STYLEBOOK_URL;
   renderQ();
   requestAnimationFrame(loop);
   sendLog("login","menuslot_684370");

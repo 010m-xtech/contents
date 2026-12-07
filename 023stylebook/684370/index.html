@@ -1,10 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>もじゃまる Stylebook - 安城のもんじゃ・鉄板焼・お好み焼き</title>
+  <script>
+  /* ================================================================
+     ★ 文字・写真は同じフォルダの menu.json で管理しています ★
+       （このファイルは触らなくてOK）
+     ================================================================ */
+  const DATA_URL = "menu.json";
+  let IMG, SHOP, SLOT_URL, GAS_URL, CATEGORIES, MENU;
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,12 +41,10 @@
     /*
       ==========================================================
       ファイル構成（このフォルダ = contents/023stylebook/684370/）
-        index.html      … このファイル
-        img/            … 料理写真・ロゴ（メニュースロットもここを参照）
-          ○○.webp       … 詳細ページ用（大きい写真）
-          ○○-thumb.webp … 動く〇用（160px角）
-      メニュースロット: contents/032menuslot/684370/index.html
-      写真を差し替えるときは img/ の同じファイル名で上書きするだけでOK
+        index.html … このファイル（触らなくてOK）
+        menu.json  … 文字・写真の管理（ここを書きかえる）
+        image/     … 写真・ロゴ・鉄板（teppan.webp）
+      メニュースロット: contents/032menuslot/684370/
       ==========================================================
     */
     .vertical-rl { writing-mode: vertical-rl; text-orientation: mixed; }
@@ -83,8 +88,10 @@
     .bubble-item { touch-action: none; transition: transform 0.04s ease-out; will-change: transform; }
     .bubble-item:active { transform: scale(0.93); }
 
-    /* 鉄板のステージ（img/teppan.webp ＋ 鉄のふち） */
+    /* 鉄板のステージ（image/teppan.webp ＋ 鉄のふち） */
     .teppan-frame {
+      position: relative;
+      margin: 20px 0;
       padding: 7px;
       border-radius: 14px;
       background: linear-gradient(145deg, #8d8882 0%, #4a4642 22%, #2a2725 50%, #5b5651 78%, #9a958f 100%);
@@ -92,7 +99,7 @@
     }
     .teppan-bg {
       background-color: #1d1b1a;
-      background-image: url('img/teppan.webp');
+      background-image: url('image/teppan.webp');
       background-size: cover;
       background-position: center;
       box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(0, 0, 0, 0.85);
@@ -111,6 +118,33 @@
       animation: shine 7s ease-in-out infinite;
     }
     @keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+    /* 鉄板の持ち手（上下） */
+    .teppan-handle {
+      position: absolute; left: 50%; width: 46%; height: 26px; transform: translateX(-50%);
+      pointer-events: none; z-index: 0;
+    }
+    .teppan-handle.top { top: -22px; }
+    .teppan-handle.bottom { bottom: -22px; transform: translateX(-50%) scaleY(-1); }
+    .teppan-handle::before { /* 金具（鉄の脚） */
+      content: ""; position: absolute; left: 6%; right: 6%; top: 9px; height: 19px;
+      border: 4px solid #6d6862; border-bottom: none; border-radius: 6px 6px 0 0;
+      background: transparent;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 3px rgba(0,0,0,.5);
+    }
+    .teppan-handle::after { /* 木の握り */
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 13px; border-radius: 7px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 9px, rgba(255,255,255,.05) 9px 10px),
+        linear-gradient(180deg, #5a3a22 0%, #2e1c10 55%, #170d06 100%);
+      box-shadow: inset 0 1px 0 rgba(255,220,180,.35), 0 3px 5px rgba(0,0,0,.6);
+    }
+    /* 場所が変わる「熱いところ」（赤く焼けるムラ） */
+    .hotspot {
+      position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,90,30,.85) 0%, rgba(240,45,10,.45) 32%, rgba(160,20,0,.12) 55%, rgba(150,20,0,0) 70%);
+      mix-blend-mode: screen; pointer-events: none; opacity: 0;
+      transition: left 4.5s ease-in-out, top 4.5s ease-in-out, opacity 2.2s ease-in-out, transform 4.5s ease-in-out;
+    }
     /* 立ちのぼる湯気 */
     .steam {
       position: absolute; bottom: -30px; width: 70px; height: 120px; border-radius: 50%;
@@ -147,6 +181,7 @@
     @media (prefers-reduced-motion: reduce) {
       .special-ring, .wiggle, .teppan-heat, .teppan-shine, .animate-ping { animation: none !important; }
       .steam { display: none; }
+      .hotspot { transition: none; }
     }
   </style>
 </head>
@@ -155,10 +190,10 @@
 
     <!-- トップヘッダー -->
     <header class="sticky top-0 z-30 bg-[#17120e]/92 backdrop-blur-md border-b border-white/10 px-4 py-2.5 flex items-center justify-center gap-3 shadow-sm">
-      <img src="img/logo.png" alt="もじゃまる" width="40" height="43" class="h-10 w-auto shrink-0">
+      <img id="shopLogo" src="image/logo.png" alt="もじゃまる" width="40" height="43" class="h-10 w-auto shrink-0">
       <div class="min-w-0 text-left">
-        <span class="text-[10px] tracking-[0.22em] text-white/80 font-serif font-semibold block truncate leading-tight">安城のもんじゃ・鉄板焼・お好み焼き</span>
-        <h1 class="font-serif text-lg font-bold text-white tracking-wider drop-shadow-sm truncate leading-snug">もじゃまる Stylebook</h1>
+        <span class="text-[10px] tracking-[0.22em] text-white/80 font-serif font-semibold block truncate leading-tight" id="shopCatch">安城のもんじゃ・鉄板焼・お好み焼き</span>
+        <h1 class="font-serif text-lg font-bold text-white tracking-wider drop-shadow-sm truncate leading-snug" id="shopTitle">もじゃまる Stylebook</h1>
       </div>
     </header>
 
@@ -167,16 +202,17 @@
 
       <!-- 動く〇のステージ（背景は鉄板） -->
       <section class="relative rounded-2xl bg-[#f6f1e8] p-2.5 pt-3 overflow-hidden border border-white/80 shadow-lg">
-        <div class="flex justify-between items-baseline mb-2 px-1.5">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-moja animate-ping"></span>
-            <span class="text-xs font-bold tracking-widest text-moja font-serif">公開中！名物と逸品</span>
-          </div>
-          <span class="text-[11px] text-[#8a5a2b] font-bold font-serif">動く〇をタップしてね☝</span>
+        <div class="flex items-center gap-2 px-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-moja animate-ping"></span>
+          <span class="text-xs font-bold tracking-widest text-moja font-serif">公開中！名物と逸品</span>
         </div>
+        <p class="mt-1.5 text-center whitespace-nowrap text-[12.5px] text-[#8a5a2b] font-bold font-serif tracking-wide">☝ 鉄板の上で動いている〇を触ってみよう</p>
 
         <div class="teppan-frame">
+          <span class="teppan-handle top"></span>
+          <span class="teppan-handle bottom"></span>
           <div id="bubbleStage" style="height: 500px; min-height: 500px;" class="teppan-bg relative w-full rounded-lg overflow-hidden cursor-grab active:cursor-grabbing">
+            <div id="hotspots" class="absolute inset-0 pointer-events-none"></div>
             <div class="teppan-heat absolute inset-0 pointer-events-none"></div>
             <div class="teppan-shine absolute inset-0 pointer-events-none"></div>
             <span class="steam" style="left:12%;animation-delay:0s"></span>
@@ -194,18 +230,14 @@
 
       <!-- お店紹介（3行） -->
       <section class="bg-washi/95 rounded-xl px-2 py-3.5 border border-black/10 shadow-md">
-        <p class="font-serif text-center text-[10.6px] min-[375px]:text-[11.4px] sm:text-[12.5px] text-stone-800 leading-[1.9] font-medium tracking-normal">
-          <span class="block whitespace-nowrap">安城のもんじゃ・お好み焼き・鉄板焼なら「もじゃまる」。</span>
-          <span class="block whitespace-nowrap">熱々の鉄板を囲んで、ワイワイ楽しむのが醍醐味です。</span>
-          <span class="block whitespace-nowrap">自慢のおすすめをご覧ください。</span>
-        </p>
+        <p class="font-serif text-center text-[10.6px] min-[375px]:text-[11.4px] sm:text-[12.5px] text-stone-800 leading-[1.9] font-medium tracking-normal" id="shopIntro"></p>
       </section>
 
       <!-- メニュー一覧（四角いタイルでカテゴリごとに表示） -->
       <section id="menuSection" class="pb-6">
         <div class="flex items-center justify-between px-1 mb-1">
           <h2 class="font-serif text-white font-bold tracking-[0.25em] text-[15px]">メニュー一覧</h2>
-          <span class="text-[10px] text-white/60 font-serif">※注文はできません／価格は税込</span>
+          <span class="text-[10px] text-white/60 font-serif">※注文はできません／価格はすべて税込</span>
         </div>
         <div id="menuCardsList" class="space-y-4"></div>
       </section>
@@ -241,7 +273,7 @@
           </div>
 
           <!-- 詳細からもスロットへ -->
-          <a href="../../032menuslot/684370/" onclick="goSlot(event, 'modal')" class="flex items-center gap-3 bg-[#2b2927] rounded-xl p-2.5 text-white active:scale-[0.98] transition-all">
+          <a href="#" onclick="goSlot(event, 'modal')" class="flex items-center gap-3 bg-[#2b2927] rounded-xl p-2.5 text-white active:scale-[0.98] transition-all">
             <span class="w-11 h-11 rounded-full q-face border-2 border-white flex items-center justify-center font-black text-xl shrink-0 wiggle">？</span>
             <span class="flex-1 text-[12px] leading-snug">まよったら<b class="text-gold">スロットで決める？</b><br><span class="text-white/70 text-[10.5px]">次の一皿をメニュースロットで</span></span>
           </a>
@@ -262,11 +294,7 @@
       }
     });
 
-    // ==========================================
-    // ログ記録用設定
-    // ★もじゃまる用のGASウェブアプリURLを貼り付けてください（未設定の間は送信しません）★
-    // ==========================================
-    const GAS_URL = "あなたの取得したURL";
+    // ログ記録（GAS_URL は上の編集エリア）
 
     function sendLog(eventType, target) {
       if (!GAS_URL || GAS_URL.includes("あなたの取得したURL")) return;
@@ -283,180 +311,30 @@
         console.warn("ログ送信処理エラー:", e);
       }
     }
-    window.addEventListener("DOMContentLoaded", () => { sendLog("login", "index_page"); });
 
-    // メニュースロットのURL（このフォルダから見た相対パス）
-    const SLOT_URL = "../../032menuslot/684370/";
     const FALLBACK_IMG = "https://placehold.co/600x450/2b2927/fff?text=もじゃまる";
 
-    // ==========================================
-    // メニュー一覧のカテゴリ（表示順）
-    //   menuData の category をここのキーにすると、そのカテゴリに並びます
-    // ==========================================
-    const CATEGORIES = [
-      { key: "monja",   label: "もんじゃ",     en: "MONJA" },
-      { key: "okonomi", label: "お好み焼き",   en: "OKONOMIYAKI" },
-      { key: "other",   label: "ドリンク・お店", en: "DRINK & ABOUT" }
-    ];
 
-    // ==========================================
-    // メニューデータ（写真は img/ フォルダ）
-    //   image: 詳細用 / thumb: 動く〇用
-    //   ※ID は メニュースロット側と共通（変更するときは両方そろえる）
-    // ==========================================
-    const menuData = [
-      {
-        id: "mentai",
-        category: "monja",
-        badge: "人気No.1",
-        title: "明太子チーズもちもんじゃ",
-        sub: "明太子・チーズ・もち",
-        price: "1,210円",
-        verticalPoem: "とろけるチーズと\n明太子の名コンビ",
-        image: "img/mentai.webp",
-        thumb: "img/mentai-thumb.webp",
-        story: "本格的なもんじゃ焼きを楽しめる当店では、人気No.1の明太子チーズもんじゃが絶品！濃厚なチーズと明太子、おもちの相性が抜群です♪"
-      },
-      {
-        id: "butakimchi",
-        category: "monja",
-        badge: "人気No.2",
-        title: "豚キムチもんじゃ",
-        sub: "豚肉・キムチ",
-        price: "1,210円",
-        verticalPoem: "ピリ辛と旨みが\nあとを引く",
-        image: "img/butakimchi.webp",
-        thumb: "img/butakimchi-thumb.webp",
-        story: "ピリッと辛いキムチと、甘みたっぷりの豚バラ肉を鉄板で香ばしく焼き上げた、やみつき必至のもんじゃ。ビールやハイボールとの相性も抜群です♪"
-      },
-      {
-        id: "gyusuji",
-        category: "monja",
-        badge: "人気No.3",
-        title: "牛筋ネギもんじゃ",
-        sub: "ネギ・すじこんにゃく",
-        price: "1,320円",
-        verticalPoem: "煮込んだ旨みが\nじゅわっと広がる",
-        image: "img/gyusuji.webp",
-        thumb: "img/gyusuji-thumb.webp",
-        story: "甘辛く煮込んだ牛筋とこんにゃくの旨みが、もんじゃにじゅわっと溶け込む一品。たっぷりのネギでさっぱりと、最後のひと口までおいしく楽しめます♪"
-      },
-      {
-        id: "camembaby",
-        category: "monja",
-        badge: "おすすめ",
-        title: "カマンベビーもんじゃ",
-        sub: "カマンベールチーズ・ベビースター",
-        price: "990円",
-        verticalPoem: "まるごと一個の\nしあわせ",
-        image: "img/camembaby.webp",
-        thumb: "img/camembaby-thumb.webp",
-        story: "他のお店にはない絶品メニュー！！まさに1.5倍の幸せ！赤字覚悟の豪華食材をぜひお試しください◎\nまるごと1個のカマンベールを鉄板でとろ〜り溶かして、ベビースターのザクザク食感と一緒にどうぞ。チーズがのびる瞬間は思わず写真を撮りたくなる、見た目も楽しい一皿です！"
-      },
-      {
-        id: "shop",
-        shortTitle: "もじゃまるについて",
-        category: "other",
-        badge: "",
-        title: "もじゃまるについて",
-        sub: "安城で美味しいもんじゃと鉄板焼、お好み焼きが味わえる",
-        price: "",
-        verticalPoem: "鉄板を囲んで\nワイワイと",
-        image: "img/shop.webp",
-        thumbSquare: "img/shop-square.webp",
-        thumb: "img/shop-thumb.webp",
-        story: "安城でもんじゃ焼き・お好み焼き・鉄板焼を楽しむなら「もじゃまる」へ。熱々の鉄板を囲んで、焼くところから一緒にワイワイ楽しめるのが鉄板料理の醍醐味。定番の人気メニューから、他のお店にはないオリジナルメニューまで取りそろえて、みなさまのご来店をお待ちしています。"
-      },
-      {
-        id: "beer",
-        shortTitle: "速達生ビール",
-        category: "other",
-        badge: "",
-        title: "厳格な審査をクリアした速達生ビール",
-        sub: "工場出荷2日以内の新鮮さ。徹底品質管理が生み出す究極の一杯",
-        price: "",
-        verticalPoem: "新鮮さとクリーミーな泡に\nなめらかな口当たり。",
-        image: "img/beer.webp",
-        thumb: "img/beer-thumb.webp",
-        story: "工場出荷2日以内の新鮮さ。グラスの洗浄、サーバーの温度管理、ガス圧の調整に至るまで一切の妥協を許さないこだわりの生ビール。きめ細やかなシルキーな泡が、熱々のもんじゃや鉄板焼の旨みを最高の状態に引き上げます。"
-      },
-      {
-        id: "wcheese",
-        category: "monja",
-        badge: "",
-        title: "Wチーズもんじゃ",
-        sub: "チーズ・カマンベールチーズ",
-        price: "1,100円",
-        verticalPoem: "チーズ好きに\nささげる一皿",
-        image: "img/wcheese.webp",
-        thumb: "img/wcheese-thumb.webp",
-        story: "とろ〜りのびるチーズと、濃厚でクリーミーなカマンベールのダブル使い！チーズ好きにはたまらない、鉄板の上でとろけ合う贅沢なもんじゃです♪"
-      },
-      {
-        id: "mojyamaru",
-        category: "monja",
-        badge: "看板メニュー",
-        title: "もじゃまるもんじゃ",
-        sub: "豚肉・イカ・明太子・山芋・エリンギ・もち・ごま・チーズ",
-        price: "1,540円",
-        verticalPoem: "八種の具材で\n欲ばりに",
-        image: "img/mojyamaru.webp",
-        thumb: "img/mojyamaru-thumb.webp",
-        story: "店名を冠した、当店自慢の欲ばりもんじゃ！豚肉・イカ・明太子・山芋・エリンギ・もち・ごま・チーズと、8種の具材をぜいたくに詰め込みました。ひと口ごとに違うおいしさが楽しめる、迷ったらコレの看板メニューです♪"
-      },
-      {
-        id: "butatama",
-        shortTitle: "ブタ玉",
-        category: "okonomi",
-        badge: "",
-        title: "お好み焼き：ブタ玉",
-        sub: "大盛り +330円",
-        price: "880円",
-        verticalPoem: "ソースの香りに\nかつお節が踊る",
-        image: "img/butatama.webp",
-        thumb: "img/butatama-thumb.webp",
-        story: "カリッと焼けた豚バラと、ふんわり生地の定番お好み焼き。ジュワッと焦げるソースの香りに、かつお節が踊る王道の味わいです♪"
-      },
-      {
-        id: "ikatama",
-        shortTitle: "イカ玉",
-        category: "okonomi",
-        badge: "",
-        title: "お好み焼き：イカ玉",
-        sub: "大盛り +330円",
-        price: "880円",
-        verticalPoem: "ぷりっと\n噛むほどに旨い",
-        image: "img/ikatama.webp",
-        thumb: "img/ikatama-thumb.webp",
-        story: "ぷりっぷりのイカをたっぷり入れた、食感が楽しいお好み焼き。噛むほどにイカの旨みが広がり、ソースとマヨネーズとの相性も抜群です♪"
-      },
-      {
-        id: "ebitama",
-        shortTitle: "エビ玉",
-        category: "okonomi",
-        badge: "",
-        title: "お好み焼き：エビ玉",
-        sub: "大盛り +330円",
-        price: "880円",
-        verticalPoem: "はじけるエビの\n甘みと香ばしさ",
-        image: "img/ebitama.webp",
-        thumb: "img/ebitama-thumb.webp",
-        story: "ぷりっとはじけるエビをたっぷりのせた、香ばしさ満点のお好み焼き。鉄板で焼けたエビの甘みとソースの香りが広がる、子どもから大人まで人気の一枚です♪"
-      },
-      {
-        id: "mixtama",
-        shortTitle: "ミックス玉",
-        category: "okonomi",
-        badge: "",
-        title: "お好み焼き：ミックス玉",
-        sub: "豚肉・イカ・エビ／大盛り +330円",
-        price: "1,210円",
-        verticalPoem: "人気の具材を\nぜんぶのせ",
-        image: "img/mixtama.webp",
-        thumb: "img/mixtama-thumb.webp",
-        story: "豚肉・イカ・エビの人気具材を全部のせした、ぜいたくなお好み焼き！豚の旨み、イカとエビのぷりぷり食感が一枚で楽しめる、迷ったらコレの欲ばりメニューです♪"
-      }
-    ];
+    // メニューデータ（中身は上の「編集エリア」の MENU）
+    let menuData = [];
+    function applyData(J) {
+      IMG = J.imageFolder || "image/";
+      SHOP = J.shop; SLOT_URL = J.slotUrl; GAS_URL = J.gasUrl || "";
+      CATEGORIES = J.categories; MENU = J.menu;
+      menuData = MENU.map(m => ({
+      ...m,
+      shortTitle: m.short,
+      verticalPoem: m.poem,
+      image: IMG + m.photo,
+      thumb: IMG + (m.maru || m.photo),
+      thumbSquare: m.maru ? IMG + m.maru : null
+    }));
+    }
+    async function loadData() {
+      const res = await fetch(DATA_URL, { cache: "no-cache" });
+      if (!res.ok) throw new Error("menu.json " + res.status);
+      applyData(await res.json());
+    }
 
     // 動く〇にまぜる「スロットへ行く〇」
     const specialBubbles = [
@@ -689,7 +567,7 @@
             </div>
             <div class="px-1 pt-1 pb-1.5 flex-1 flex flex-col items-center justify-between text-center">
               <h4 class="font-serif font-bold text-sumi text-[10.5px] leading-[1.35] line-clamp-2 auto-phrase">${item.shortTitle || item.title}</h4>
-              <p class="text-[10px] font-bold text-moja mt-0.5">${item.price || "&nbsp;"}</p>
+              <p class="text-[10px] font-bold text-moja mt-0.5 whitespace-nowrap">${item.price ? `${item.price}<span class="text-[8px] font-semibold">（税込）</span>` : "&nbsp;"}</p>
             </div>`;
           card.addEventListener("click", () => {
             sendLog("menu_click", item.id);
@@ -757,7 +635,54 @@
       window.location.href = SLOT_URL;
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    // 編集エリアの SHOP をページに反映
+    function applyShop() {
+      document.getElementById("shopLogo").src = IMG + SHOP.logo;
+      document.getElementById("shopCatch").textContent = SHOP.catch;
+      document.getElementById("shopTitle").textContent = SHOP.title;
+      document.title = SHOP.title;
+      const intro = document.getElementById("shopIntro");
+      intro.innerHTML = "";
+      SHOP.intro.forEach(line => {
+        const sp = document.createElement("span");
+        sp.className = "block whitespace-nowrap";
+        sp.textContent = line;
+        intro.appendChild(sp);
+      });
+    }
+
+    // 鉄板の熱いところ：数秒ごとに場所と強さが変わる
+    function initHotspots() {
+      const box = document.getElementById("hotspots");
+      if (!box) return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (let i = 0; i < 3; i++) {
+        const h = document.createElement("span");
+        h.className = "hotspot";
+        box.appendChild(h);
+        const move = () => {
+          h.style.left = (10 + Math.random() * 80) + "%";
+          h.style.top = (8 + Math.random() * 84) + "%";
+          h.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
+          h.style.transform = `scale(${(0.7 + Math.random() * 0.7).toFixed(2)})`;
+          if (!still) setTimeout(move, 3500 + Math.random() * 3000);
+        };
+        setTimeout(move, i * 900);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        await loadData();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("menuCardsList").innerHTML =
+          '<p class="text-white/80 text-center text-xs leading-relaxed py-6">メニューを読みこめませんでした。<br>menu.json の書き方（カンマ・" " など）を確認してください。</p>';
+        return;
+      }
+      sendLog("login", "index_page");
+      applyShop();
+      initHotspots();
       initFloatingBubbles();
       renderMenuCards();
 

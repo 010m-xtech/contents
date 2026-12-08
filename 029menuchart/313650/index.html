@@ -289,6 +289,81 @@
   .sg-side, .sg-tap, .sg-big.is-wobble, .sg-big.is-crack { animation: none; }
 }
 
+
+/* ---------- たら福アレンジ：すっきり・わくわく ---------- */
+.sg-panel { padding: 0 2px 8px; }
+/* 背景：枠なしでページの白木になじませる。藍と茶の光がゆっくり回り、粒が舞う */
+.sg-stage { margin: 0 -16px; padding: 26px 0 10px; border-radius: 0; overflow: hidden; background: none; box-shadow: none; }
+.sg-stage > * { position: relative; z-index: 1; }
+.sg-stage::before { /* 藍と茶の光の筋（ふちは自然に消える） */
+  content: ""; position: absolute; left: 50%; top: 44%; width: 165%; aspect-ratio: 1; translate: -50% -50%; z-index: 0; pointer-events: none;
+  background: repeating-conic-gradient(
+    rgba(31,43,77,.2) 0 7deg, rgba(31,43,77,0) 7deg 15deg,
+    rgba(150,98,45,.24) 15deg 22deg, rgba(150,98,45,0) 22deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, #000 22%, rgba(0,0,0,.6) 44%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 22%, rgba(0,0,0,.6) 44%, transparent 66%);
+  animation: sgSpinRays 34s linear infinite;
+}
+.sg-stage::after { /* 足もとの、茶色いやわらかな影（台の代わり） */
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 92%; height: 70px; translate: -50% 0; z-index: 0; display: block;
+  background: radial-gradient(ellipse at 50% 50%, rgba(120,78,36,.38), rgba(150,100,50,.16) 45%, transparent 72%);
+  box-shadow: none; animation: sgFloor 3.2s ease-in-out infinite;
+}
+@keyframes sgSpinRays { to { rotate: 360deg; } }
+@keyframes sgFloor { 50% { opacity: .7; scale: .94 1; } }
+.sg-bgfx { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; overflow: hidden; }
+.sg-halo { /* ガチャのうしろの、あたたかい灯り */
+  position: absolute; left: 50%; top: 42%; width: 82%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,246,222,.95), rgba(255,232,190,.45) 42%, transparent 70%);
+  animation: sgHalo 3.2s ease-in-out infinite;
+}
+@keyframes sgHalo { 50% { opacity: .65; scale: .93; } }
+.sg-bgfx b { /* 下から昇る粒（藍と茶を交互に） */
+  position: absolute; left: var(--x); bottom: 8%; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: #2f4275; box-shadow: 0 0 6px rgba(47,66,117,.35);
+  animation: sgRise var(--d) linear var(--w) infinite;
+}
+.sg-bgfx b:nth-child(2n) { background: #b98a55; box-shadow: 0 0 8px rgba(214,160,90,.6); }
+.sg-bgfx b:nth-child(3n) { background: #e8c48f; box-shadow: 0 0 8px rgba(255,210,140,.8); }
+@keyframes sgRise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: .8; }
+  50% { transform: translate(10px, -40vh); }
+  85% { opacity: .4; }
+  100% { transform: translate(-8px, -72vh); opacity: 0; }
+}
+.sg-machine-wrap { margin-bottom: 2%; }
+@media (prefers-reduced-motion: reduce) { .sg-stage::before, .sg-stage::after, .sg-halo, .sg-bgfx b { animation: none; } .sg-bgfx b { display: none; } }
+.sg-lid { justify-content: center; }
+.sg-lid img { height: 36px; background: none; padding: 0; border-radius: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.sg-base { margin-bottom: 0; }
+.sg-base-bg { border-radius: 0 0 10px 10px; }
+.sg-jar { background: linear-gradient(90deg, rgba(255,255,255,.85), rgba(240,246,252,.6) 30%, rgba(255,255,255,.45) 60%, rgba(230,238,248,.7)); }
+.sg-machine { filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
+.sg-tap { font-size: 13px; padding: 4px 12px; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.sg-lead { margin-top: 18px; font-family: "Yuji Syuku", "Shippori Mincho", serif; font-size: 22px; line-height: 1.5; color: var(--sumi); }
+.sg-lead span { color: var(--beni); }
+.sg-sub { margin-top: 4px; font-size: 13px; font-weight: 700; color: #6b5d50; }
+.sg-go {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; height: 72px; margin-top: 16px; border-radius: 999px; color: #fffaf0;
+  background: linear-gradient(180deg, #d24a3c, #b8362a 55%, #8e2a20);
+  box-shadow: 0 6px 0 #6e1f17, 0 14px 26px rgba(184,54,42,.4), inset 0 2px 0 rgba(255,255,255,.25);
+  font-family: "Yuji Syuku", "Shippori Mincho", serif; font-size: 24px; letter-spacing: .1em;
+  animation: sgPulse 1.8s ease-in-out infinite; transition: transform .1s, box-shadow .1s;
+}
+.sg-go:active { transform: translateY(5px); box-shadow: 0 1px 0 #6e1f17, 0 6px 14px rgba(184,54,42,.4); }
+.sg-go::after { /* 光が走る */
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: sgShine 2.6s ease-in-out infinite;
+}
+.sg-go-ic {
+  width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #1a1a1a;
+  background: radial-gradient(circle at 50% 45%, #fffaf0, #ffe2a8 60%, #f2b763); box-shadow: 0 0 12px rgba(255,210,140,.9);
+}
+@keyframes sgPulse { 50% { transform: scale(1.03); } }
+@keyframes sgShine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .sg-stage::before, .sg-go, .sg-go::after { animation: none; } }
   </style>
 
   <script>
@@ -1005,6 +1080,15 @@
     /* 右下のボタンが縮まないように（中身の幅に合わせる） */
     .fab { width: max-content; white-space: nowrap; }
     .fab-ic { flex-shrink: 0; }
+
+    /* 右下のボタンを大きく */
+    .fab { height: 68px; padding: 0 24px 0 10px; font-size: 18px; gap: 12px; }
+    .fab-ic { width: 50px; height: 50px; font-size: 25px; }
+    /* 品名の横のロゴ */
+    .pname-logo { width: 64px; height: auto; margin: 0 auto 2px; filter: drop-shadow(0 2px 4px rgba(20,28,51,.25)); }
+    .tf-band-gacha { min-height: 96px; padding: 10px 16px; }
+    .tf-band-gacha .tf-band-logo { width: 62px; }
+    .tf-band-gacha .tf-band-text p { font-size: 18px; }
   </style>
 </head>
 <body class="font-sans text-ink antialiased">
@@ -1068,15 +1152,14 @@
 
       <!-- 酒ガチャ（本体・演出は sake-gacha.js / sake-gacha.css） -->
       <section id="shindan-gacha" class="pt-2 sg">
-        <div class="tf-band" style="--photo:url('image/tarafuku-sakedana.webp')">
+        <div class="tf-band tf-band-gacha" style="--photo:url('image/tarafuku-sakedana.webp')">
           <img class="tf-band-logo" src="image/tarafuku-logo.webp" alt="たら福">
           <div class="tf-band-text"><span class="tf-band-sub">SAKE GACHA</span><p>今夜の一杯は<br>運まかせ</p></div>
         </div>
-        <div class="card p-4 pb-6 text-center mt-3">
+        <div class="sg-panel text-center mt-3">
           <div id="sake-gacha"></div>
-          <p class="font-mincho font-extrabold text-xl leading-snug mt-5">お品書きの日本酒から<br>1本、出てきます</p>
-          <p class="text-sm text-muted mt-2">ハンドルを回して、カプセルを開けてね。</p>
-          <button onclick="spinGacha()" class="btn-primary mt-5"><span>ガチャを回す</span><i class="fa-solid fa-rotate-right text-sm"></i></button>
+          <p class="sg-lead">ボタンを押して<br><span>本日の1杯</span>をガチャで決めよう！</p>
+          <button onclick="spinGacha()" class="sg-go"><span class="sg-go-ic">福</span><span>ガチャで運試し！</span></button>
         </div>
       </section>
 
@@ -1154,7 +1237,7 @@
   </div>
 
   <!-- 酒ガチャのボタン（右下に浮かぶ） -->
-  <button id="fab-shindan" class="fab" onclick="setTab('shindan')"><span class="fab-ic">福</span><span id="fab-label">酒ガチャ</span></button>
+  <button id="fab-shindan" class="fab" onclick="setTab('shindan')"><span class="fab-ic">福</span><span id="fab-label">ガチャで運試し</span></button>
 
   <!-- 商品ページ（お品書きのカードを押すと、カードが回ってこのページに入る） -->
   <div id="product-view" class="fixed inset-0 z-50 hidden overflow-y-auto overscroll-contain">
@@ -1339,7 +1422,7 @@
       document.getElementById("head-menu").classList.toggle("hidden", tab !== "menu");
       document.getElementById("head-shindan").classList.toggle("hidden", tab !== "shindan");
       document.getElementById("fab-shindan").classList.toggle("is-hidden", tab !== "menu");
-      document.getElementById("fab-label").textContent = "酒ガチャ";
+      document.getElementById("fab-label").textContent = "ガチャで運試し";
       if (tab === "menu") carousel.start(); else carousel.stop();
       if (tab === "shindan") showGacha();
       else renderMenu();
@@ -1903,6 +1986,7 @@
 
           <!-- 名前（筆のマーカー）＋ 読み -->
           <h2 class="pname pv-in" style="--d:${n++}">
+            <img class="pname-logo" src="image/tarafuku-logo.webp" alt="たら福">
             <span class="pname-main"><span class="marker" style="${markerStyle(c)}">${esc(d.name)}</span></span>
             ${kana ? `<span class="pname-kana">${esc(kana)}</span>` : ""}
           </h2>
@@ -1925,11 +2009,7 @@
           <!-- 味わい：メーター ＋ 六角形 -->
           <section class="mt-7 pv-in" style="--d:${n++}">
             <h3 class="wa-rule mb-4"><span>味わい</span></h3>
-            <div class="space-y-3 px-1">
-              ${meterRow("ドライ", "甘め", d.taste.sweetness)}
-              ${meterRow("軽やか", "濃厚", d.taste.body)}
-            </div>
-            <div id="pv-radar" class="flex justify-center mt-3"></div>
+            <div id="pv-radar" class="flex justify-center"></div>
             ${state.diagnosed ? `
               <div class="flex justify-center gap-4 text-xs text-[#6b6056] -mt-1">
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:${c}"></span>このお酒</span>
@@ -1954,12 +2034,11 @@
             ${d.specs && d.specs.length ? `<p class="text-xs text-[#6b6056] mt-2">${d.specs.map(esc).join("　/　")}</p>` : ""}
           </section>` : ""}
 
-          <!-- 合わせたい肴 -->
-          ${info.matching.length ? `
-          <section class="mt-7 pv-in" style="--d:${n++}">
-            <h3 class="wa-rule mb-3"><span>合わせたい肴</span></h3>
-            <ul class="flex flex-wrap justify-center gap-2">${info.matching.map(m => `<li class="rd-chip">${esc(m)}</li>`).join("")}</ul>
-          </section>` : ""}
+          <!-- たら福の帯（合わせたい肴の代わり） -->
+          <div class="tf-band tf-band-sm mt-7 pv-in" style="--d:${n++}; --photo:url('image/${d.category === "ワイン" ? "tarafuku-sakedana" : "tarafuku-reishu"}.webp')">
+            <img class="tf-band-logo" src="image/tarafuku-logo.webp" alt="たら福">
+            <div class="tf-band-text"><p>今夜の一杯は<br>たら福で</p><span class="tf-band-note">気になったら、スタッフにこの画面を</span></div>
+          </div>
 
           <!-- 豆知識（タップでひらく） -->
           ${info.trivia ? `
@@ -1987,14 +2066,9 @@
             </div>
           </section>` : ""}
 
-          <div class="tf-band tf-band-sm mt-8 pv-in" style="--d:${n++}; --photo:url('image/${d.category === "ワイン" ? "tarafuku-sakedana" : "tarafuku-reishu"}.webp')">
-            <img class="tf-band-logo" src="image/tarafuku-logo.webp" alt="たら福">
-            <div class="tf-band-text"><p>今夜の一杯は<br>たら福で</p><span class="tf-band-note">気になったら、スタッフにこの画面を</span></div>
-          </div>
-
-          <div class="flex gap-3 mt-5">
+          <div class="flex gap-3 mt-8">
             <button class="btn-line" onclick="closeProduct()">お品書きに戻る</button>
-            <button class="btn-line" onclick="closeProduct(); setTab('shindan')">もう一回ガチャ</button>
+            <button class="btn-line" onclick="closeProduct(); setTab('shindan')">ガチャで決める</button>
           </div>
         </div>`;
 
@@ -2281,32 +2355,52 @@
       if (!op) return;
       if (reduceMotion()) { op.remove(); return; }
       const L = op.querySelector(".noren-l"), R = op.querySelector(".noren-r"), crest = op.querySelector(".noren-crest"), rod = op.querySelector(".noren-rod");
+      const lamp = op.querySelector(".opening-chochin"), lampImg = lamp && lamp.querySelector("img");
       const texts = op.querySelectorAll(".noren-text");
-      // 0〜0.55秒：暖簾が上から下りて、ふわっと揺れる
-      openingAnims.push(rod.animate([{ transform: "translateY(-20px)" }, { transform: "none" }], { duration: 300, easing: "ease-out" }));
-      [L, R].forEach((el, i) => openingAnims.push(el.animate([
+      const A = (el, kf, opt) => el && openingAnims.push(el.animate(kf, Object.assign({ fill: "backwards" }, opt)));
+      // 全体で約3.6秒。「下りる → 灯る → 文字 → ロゴがドン → ひと呼吸 → 一気に開く」
+      // ① 0〜0.85秒：横木と暖簾が下りて、ふわっと弾む
+      A(rod, [{ transform: "translateY(-24px)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
+      [L, R].forEach((el, i) => A(el, [
         { transform: "translateY(-105%)" },
-        { transform: `translateY(2%) rotate(${i ? -1.2 : 1.2}deg)`, offset: .7 },
-        { transform: `rotate(${i ? .5 : -.5}deg)`, offset: .88 },
+        { transform: `translateY(3%) rotate(${i ? -1.6 : 1.6}deg)`, offset: .62 },
+        { transform: `translateY(-1%) rotate(${i ? .7 : -.7}deg)`, offset: .82 },
         { transform: "none" }
-      ], { duration: 650, easing: "cubic-bezier(.3,.8,.3,1)", fill: "backwards" })));
-      texts.forEach((t, i) => openingAnims.push(t.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-        { duration: 400, delay: 420 + i * 120, easing: "ease-out", fill: "backwards" })));
-      // 0.75秒：真ん中に「酒」の紋が、はんこのように押される
-      openingAnims.push(crest.animate([
-        { opacity: 0, transform: "scale(2.2) rotate(-18deg)" },
-        { opacity: 1, transform: "scale(.9) rotate(-4deg)", offset: .6 },
+      ], { duration: 750, delay: 100, easing: "cubic-bezier(.3,.8,.3,1)" }));
+      // ② 0.3〜1.4秒：提灯が吊り下がって、ぽっと灯る
+      A(lamp, [{ transform: "translateY(-160%)" }, { transform: "translateY(6%) rotate(4deg)", offset: .7 }, { transform: "none" }],
+        { duration: 700, delay: 300, easing: "cubic-bezier(.3,.9,.4,1)" });
+      A(lampImg, [
+        { filter: "brightness(.3) drop-shadow(0 0 0 rgba(255,200,120,0)) drop-shadow(0 0 0 rgba(255,170,80,0))" },
+        { filter: "brightness(.3) drop-shadow(0 0 0 rgba(255,200,120,0)) drop-shadow(0 0 0 rgba(255,170,80,0))", offset: .35 },
+        { filter: "brightness(1.5) drop-shadow(0 0 34px rgba(255,200,120,1)) drop-shadow(0 0 70px rgba(255,170,80,.8))", offset: .7 },
+        { filter: "brightness(1) drop-shadow(0 0 18px rgba(255,200,120,.8)) drop-shadow(0 0 40px rgba(255,170,80,.45))" }
+      ], { duration: 1100, delay: 300, easing: "ease-out" });
+      // ③ 1.3秒・1.65秒：「今夜の」「お品書き」が筆で書いたように、ひとつずつ
+      texts.forEach((t, i) => A(t, [
+        { opacity: 0, transform: "translateY(20px) scale(1.18)", filter: "blur(6px)" },
+        { opacity: 1, transform: "none", filter: "blur(0)" }
+      ], { duration: 520, delay: 1300 + i * 350, easing: "cubic-bezier(.2,.9,.3,1)" }));
+      // ④ 2.05秒：ロゴがドンと押され、暖簾が揺れる
+      A(crest, [
+        { opacity: 0, transform: "scale(2.8) rotate(-16deg)" },
+        { opacity: 1, transform: "scale(.86) rotate(-3deg)", offset: .55 },
+        { opacity: 1, transform: "scale(1.06) rotate(1deg)", offset: .8 },
         { opacity: 1, transform: "scale(1) rotate(0)" }
-      ], { duration: 380, delay: 750, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" }));
-      // 1.35〜2.05秒：紋が消えて、暖簾が左右に分かれて開く
-      openingAnims.push(crest.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.8)" }], { duration: 200, delay: 1350, fill: "forwards" }));
-      [L, R].forEach((el, i) => openingAnims.push(el.animate([
+      ], { duration: 460, delay: 2050, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      [L, R].forEach((el, i) => A(el, [
+        { transform: "none" }, { transform: `translateX(${i ? 5 : -5}px)` }, { transform: `translateX(${i ? -3 : 3}px)` }, { transform: "none" }
+      ], { duration: 260, delay: 2320, easing: "ease-out", fill: "none" }));
+      // ⑤ 2.95〜3.55秒：ひと呼吸おいて、暖簾が一気に左右へ（お店の写真が見える）
+      A(crest, [{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], { duration: 220, delay: 2900, fill: "forwards" });
+      A(lamp, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-40%)" }], { duration: 380, delay: 2950, easing: "ease-in", fill: "forwards" });
+      [L, R].forEach((el, i) => A(el, [
         { transform: "none" },
-        { transform: `translateX(${i ? 108 : -108}%) skewX(${i ? -6 : 6}deg) rotate(${i ? 4 : -4}deg)` }
-      ], { duration: 650, delay: 1400, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" })));
-      const bg = op.animate([{ backgroundColor: "rgba(16,20,36,1)" }, { backgroundColor: "rgba(16,20,36,0)" }], { duration: 500, delay: 1450, fill: "forwards" });
+        { transform: `translateX(${i ? 110 : -110}%) skewX(${i ? -8 : 8}deg) rotate(${i ? 5 : -5}deg)` }
+      ], { duration: 600, delay: 2950, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" }));
+      const bg = op.animate([{ backgroundColor: "rgba(16,20,36,1)" }, { backgroundColor: "rgba(16,20,36,0)" }], { duration: 500, delay: 3050, fill: "forwards" });
       openingAnims.push(bg);
-      openingAnims.push(rod.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-16px)" }], { duration: 300, delay: 1800, fill: "forwards" }));
+      A(rod, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-16px)" }], { duration: 300, delay: 3300, fill: "forwards" });
       bg.finished.then(() => setTimeout(endOpening, 120)).catch(() => {});
     }
     // タップで飛ばす／終わったら外す
@@ -2389,6 +2483,7 @@ const sakeGacha = (() => {
   function capsule(color, content, extraStyle = "") {
     const inner = content === "logo" ? `<div class="sg-cap-in is-logo"><img src="${SAKE_GACHA.logo}" alt=""></div>`
       : content === "card" ? `<div class="sg-cap-in"><div class="sg-mini-card"><img src="${SAKE_GACHA.logo}" alt=""></div></div>`
+      : content === "none" ? ""
       : `<div class="sg-cap-in is-bottle"><img src="${content}" alt=""></div>`;
     return `<div class="sg-cap" style="--c:${color};${extraStyle}"><div class="sg-cap-glass"></div>${inner}<div class="sg-cap-bot"></div><div class="sg-cap-lip"></div><div class="sg-cap-shine"></div></div>`;
   }
@@ -2399,36 +2494,38 @@ const sakeGacha = (() => {
     if (!host || host.dataset.ready) return;
     host.dataset.ready = "1";
     const caps = [];
-    const rows = [[6, 0], [6, 16], [6, 32], [5, 48], [4, 63]];   // [個数, 下からの位置%]
+    const rows = [[3, 0], [3, 27], [3, 54], [2, 78]];   // [個数, 下からの位置%]（少なめ・大きめで見やすく）
     let n = 0;
     rows.forEach(([count, bottom], ri) => {
       for (let i = 0; i < count; i++, n++) {
         const w = 100 / count;
-        const left = i * w - 4 + (ri % 2 ? w * .25 : 0) + (Math.sin(n * 7) * 3);
+        const left = i * w + (w - 30) / 2 + (ri % 2 ? w * .12 : 0) + (Math.sin(n * 7) * 2);
         const c = SAKE_GACHA.capsuleColors[n % SAKE_GACHA.capsuleColors.length];
-        const content = n % 3 === 1 ? "logo" : SAKE_GACHA.capsuleBottles[n % 2];
-        caps.push(capsule(c, content, `position:absolute;left:${left}%;bottom:${bottom - 4}%;width:23%;--r:${(Math.sin(n * 13) * 35).toFixed(0)}deg`));
+        const content = n % 3 === 1 ? "logo" : SAKE_GACHA.capsuleBottles[n % SAKE_GACHA.capsuleBottles.length];   // ロゴと日本酒の瓶
+        caps.push(capsule(c, content, `position:absolute;left:${left}%;bottom:${bottom - 4}%;width:30%;--r:${(Math.sin(n * 13) * 35).toFixed(0)}deg`));
       }
     });
     host.innerHTML = `
       <div class="sg-stage">
-        <div class="sg-side sg-side-l">${capsule("#b8362a", SAKE_GACHA.capsuleBottles[0])}</div>
+        <div class="sg-bgfx" aria-hidden="true">
+          <i class="sg-halo"></i>
+          ${Array.from({ length: 14 }, (_, k) => `<b style="--x:${(k * 37 + 7) % 100}%;--s:${4 + (k * 5) % 7}px;--d:${5 + (k * 7) % 6}s;--w:${-((k * 13) % 9)}s"></b>`).join("")}
+        </div>
         <div class="sg-machine-wrap">
           <div class="sg-machine" id="sg-machine">
-            <div class="sg-lid"><img src="${SAKE_GACHA.logo}" alt="">酒ガチャ</div>
+            <div class="sg-lid"><img src="${SAKE_GACHA.logo}" alt="たら福"></div>
             <div class="sg-jar">${caps.join("")}</div>
             <div class="sg-neck"></div>
             <div class="sg-base">
               <div class="sg-base-bg"></div>
               <div class="sg-plate">
-                <span class="sg-tap">ここを回す！</span>
+                <span class="sg-tap">ここを押す！</span>
                 <button class="sg-handle" id="sg-handle" aria-label="ガチャを回す" onclick="sakeGacha.spin()"><span class="sg-handle-bar" id="sg-bar">福</span></button>
               </div>
               <div class="sg-chute"><div class="sg-drop" id="sg-drop"></div></div>
             </div>
           </div>
         </div>
-        <div class="sg-side sg-side-r">${capsule("#1f2b4d", "logo")}</div>
       </div>`;
 
     // 開封シーン（body の直下に1つだけ）
@@ -2503,7 +2600,7 @@ const sakeGacha = (() => {
     const bar = $("sg-bar");
     bar.style.setProperty("--rot", ((parseFloat(bar.style.getPropertyValue("--rot")) || 0) + 720) + "deg");
     sfx.gari(); vib([30, 100, 30, 100, 30, 100, 30]);
-    later(drop, 1600);
+    later(drop, 1300);
   }
 
   // ② 取り出し口にカプセル
@@ -2515,7 +2612,7 @@ const sakeGacha = (() => {
     d.innerHTML = capsule(shownColor, "logo");
     restart(d, "is-in");
     sfx.pon(); vib(60);
-    later(zoom, 1000);
+    later(zoom, 800);
   }
 
   function openScene() {
@@ -2539,13 +2636,34 @@ const sakeGacha = (() => {
     $("sg-glow").style.opacity = .3;
     taps = 0; need = isSpecial(pick) ? 5 : 3;
     $("sg-msg").textContent = "";
-    later(() => { big.classList.add("is-wobble"); $("sg-msg").textContent = "タップして開けよう！"; }, 900);
+    later(() => { big.classList.add("is-wobble"); $("sg-msg").textContent = "なにが出るかな…！"; }, 600);
+    later(autoOpen, 1500);
+  }
+
+  // 自動で開く（限定は、途中で金色に変わる演出をはさむ）
+  function autoOpen() {
+    if (phase !== "capsule") return;
+    phase = "opening";
+    const big = $("sg-big");
+    $("sg-msg").textContent = "";
+    if (shownColor !== capColor(pick)) {
+      shownColor = capColor(pick);
+      big.querySelector(".sg-cap").style.setProperty("--c", shownColor);
+      $("sg-scene").style.setProperty("--rc", shownColor);
+      const ci = $("sg-cutin");
+      ci.textContent = "金色に変わった！？";
+      ci.style.background = `linear-gradient(90deg, transparent, ${shownColor} 20%, ${shownColor} 80%, transparent)`;
+      restart(ci, "is-on"); sfx.up(); vib([60, 40, 60]);
+      $("sg-glow").style.opacity = .8;
+      later(crack, 1000);
+    } else crack();
   }
 
   // ④ タップ → (金色に) → ひび → ぱかっ
   function tapBig() {
     const big = $("sg-big");
-    if (phase !== "capsule" || !big.classList.contains("is-wobble")) return;
+    if (phase !== "capsule") return;
+    sfx.tap(); vib(25); autoOpen(); return;
     taps++; sfx.tap(); vib(25);
     restart(big, "is-hit");
     $("sg-glow").style.opacity = Math.min(1, .3 + taps / need * .7);

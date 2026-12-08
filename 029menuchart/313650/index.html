@@ -4,7 +4,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>たら福 今夜のお品書き</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1137,6 +1137,12 @@
     .head-row { padding: 2px 4px; }
     .head-row .mini-chochin { width: 30px; height: 52px; }
     .head-row .mini-chochin.is-right img { animation-delay: -1.6s; }
+
+    /* 画面を固定：拡大・横ずれ・引っぱり（バウンド）をしない */
+    html, body { overflow-x: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { touch-action: pan-y; }
+    button, a, .menu-card { touch-action: manipulation; }
+    img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
   </style>
 </head>
 <body class="font-sans text-ink antialiased">
@@ -2886,6 +2892,10 @@ const sakeGacha = (() => {
 // ページを開いたときに、ガチャ本体を描いておく
 sakeGacha.render();
 
+  </script>
+  <script>
+    // 2本指の拡大（iPhone）を止める
+    ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
   </script>
 </body>
 </html>

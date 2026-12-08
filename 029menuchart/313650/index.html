@@ -12,7 +12,284 @@
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700;800&family=Klee+One:wght@400;600&family=Cinzel:wght@700&family=Yuji+Syuku&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="sake-gacha.css">
+  <!-- 酒ガチャの見た目 -->
+  <style>
+/* =============================================================
+   たら福の酒ガチャ（見た目）
+   ガチャ本体・カプセル・開封演出・結果カード
+   ============================================================= */
+.sg { --sg-ai: #1f2b4d; --sg-ai2: #2f4275; --sg-shu: #b8362a; --sg-kin: #c9a253; --sg-wood: #b98a55; --sg-kinari: #f8f0e0; }
+
+/* ---------- 舞台（白木のカウンターに置いたガチャ） ---------- */
+.sg-stage {
+  position: relative; margin: 0 -8px; padding: 18px 0 0; border-radius: 18px; overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%231f2b4d' stroke-opacity='.07' stroke-width='1'%3E%3Ccircle cx='20' cy='20' r='18'/%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='0' cy='10' r='18'/%3E%3Ccircle cx='0' cy='10' r='13'/%3E%3Ccircle cx='0' cy='10' r='8'/%3E%3Ccircle cx='40' cy='10' r='18'/%3E%3Ccircle cx='40' cy='10' r='13'/%3E%3Ccircle cx='40' cy='10' r='8'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 35%, #fffaf0 0%, #f6ecd8 70%);
+}
+.sg-stage::after { /* 白木のカウンター */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 15%;
+  background: linear-gradient(180deg, #c99a63, #a87a45 40%, #8f6535);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.25);
+}
+.sg-machine-wrap { position: relative; z-index: 1; width: min(62vw, 250px); margin: 0 auto; }
+
+/* ---------- ガチャ本体 ---------- */
+.sg-machine { position: relative; transform-origin: 50% 100%; }
+.sg-lid {
+  position: relative; z-index: 2; height: 44px; margin: 0 -4%; border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, #34477a, var(--sg-ai) 55%, #141c33);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 #141c33;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--sg-kinari); font-family: "Shippori Mincho", serif; font-weight: 800; font-size: 19px; letter-spacing: .2em;
+}
+.sg-lid img { height: 32px; width: auto; border-radius: 6px; background: #fff; padding: 1px; }
+.sg-jar {
+  position: relative; height: min(56vw, 230px); margin: 4px 2% 0; border-radius: 8px 8px 14px 14px; overflow: hidden;
+  background: linear-gradient(90deg, rgba(255,255,255,.65), rgba(235,242,250,.35) 30%, rgba(255,255,255,.15) 60%, rgba(220,230,245,.45));
+  border: 4px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1.5px #c9cfd9, inset 0 0 18px rgba(31,43,77,.12);
+}
+.sg-jar::after { /* ガラスの反射 */
+  content: ""; position: absolute; left: 9%; top: 6%; width: 10%; height: 82%; border-radius: 20px; z-index: 5; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.15));
+}
+.sg-jar .sg-cap { position: absolute; }
+.sg-machine.is-mixing .sg-jar .sg-cap { animation: sgMix .26s ease-in-out infinite alternate; }
+.sg-machine.is-mixing .sg-jar .sg-cap:nth-child(2n) { animation-delay: -.13s; }
+@keyframes sgMix { from { translate: -3px 2px; } to { translate: 3px -6px; } }
+.sg-neck { height: 10px; margin: 0 8%; background: linear-gradient(180deg, #141c33, #2a3a66); }
+.sg-base { position: relative; height: min(40vw, 160px); margin: 0 -2%; }
+.sg-base-bg {
+  position: absolute; inset: 0; clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #172241, var(--sg-ai) 25%, var(--sg-ai2) 50%, var(--sg-ai) 75%, #172241);
+}
+.sg-base-bg::before { /* 青海波 */
+  content: ""; position: absolute; inset: 0; opacity: .25;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='15' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%23c9a253' stroke-width='1.2'%3E%3Ccircle cx='20' cy='20' r='18'/%3E%3Ccircle cx='20' cy='20' r='12'/%3E%3Ccircle cx='0' cy='10' r='18'/%3E%3Ccircle cx='0' cy='10' r='12'/%3E%3Ccircle cx='40' cy='10' r='18'/%3E%3Ccircle cx='40' cy='10' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 銀のプレート（ハンドル） */
+.sg-plate {
+  position: absolute; left: 50%; top: 10%; width: 46%; height: 62%; transform: translateX(-50%); border-radius: 8px;
+  background: linear-gradient(135deg, #f4f6f9, #bfc6d1 45%, #e9edf2 60%, #a9b1bd);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), 0 3px 6px rgba(0,0,0,.35);
+}
+.sg-handle {
+  position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #fff, #d6dbe3 55%, #9aa3b0);
+  box-shadow: 0 3px 0 #7d8592, 0 5px 10px rgba(0,0,0,.35);
+}
+.sg-handle-bar {
+  position: absolute; left: 50%; top: 50%; width: 82%; height: 24%; border-radius: 99px; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  background: linear-gradient(180deg, #d24a3c, var(--sg-shu) 60%, #86251c); transition: transform 1.5s cubic-bezier(.45,.05,.3,1);
+  display: flex; align-items: center; justify-content: center; color: #fff; font: 800 11px "Shippori Mincho", serif;
+}
+.sg-tap {
+  position: absolute; left: 50%; top: -28px; transform: translateX(-50%); white-space: nowrap; pointer-events: none; z-index: 3;
+  background: var(--sg-shu); color: #fff; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 99px;
+  animation: sgBob 1s ease-in-out infinite;
+}
+.sg-tap::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--sg-shu); }
+@keyframes sgBob { 50% { transform: translate(-50%, -4px); } }
+.sg-machine.is-busy .sg-tap { display: none; }
+/* 取り出し口 */
+.sg-chute {
+  position: absolute; left: 50%; bottom: 0; width: 34%; height: 22%; transform: translateX(-50%);
+  border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #0b1124, #1d2747);
+  box-shadow: inset 0 4px 8px rgba(0,0,0,.7), 0 0 0 3px #c3cad4;
+}
+.sg-drop { position: absolute; left: 50%; bottom: 6%; width: 52%; transform: translateX(-50%); opacity: 0; }
+.sg-drop.is-in { animation: sgDrop .75s cubic-bezier(.5,0,.6,1.45) forwards; }
+@keyframes sgDrop { 0% { opacity: 0; transform: translate(-50%, -70%) scale(.5); } 50% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.sg-machine.is-mixing { animation: sgRumble .12s linear infinite; }
+@keyframes sgRumble { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-1.5px, .5px); } 75% { transform: translate(1.5px, -.5px); } }
+.sg-machine.is-glow { filter: drop-shadow(0 0 14px rgba(255, 205, 110, .9)); }
+
+/* 左右の大きなカプセル（飾り） */
+.sg-side { position: absolute; z-index: 2; width: min(22vw, 88px); bottom: 11%; pointer-events: none; }
+.sg-side-l { left: 1%; animation: sgFloat 3.4s ease-in-out infinite; }
+.sg-side-r { right: 0; bottom: 12%; width: min(26vw, 104px); animation: sgFloat 3.8s .6s ease-in-out infinite; }
+@keyframes sgFloat { 50% { transform: translateY(-6px) rotate(-3deg); } }
+
+/* ---------- カプセル（立体：透明の上ぶた＋色つきの下ぶた） ---------- */
+.sg-cap { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; rotate: var(--r, 0deg);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.28)); }
+/* 中身（瓶・ロゴ・カード）：下ぶたに半分しずんで見える */
+.sg-cap-in { position: absolute; left: 50%; top: 8%; height: 64%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; z-index: 1; }
+.sg-cap-in img { height: 100%; width: auto; object-fit: contain; }
+.sg-cap-in.is-logo { top: 14%; height: 46%; }
+.sg-cap-in.is-logo img { border-radius: 14%; }
+.sg-cap-in.is-bottle img { filter: url(#knockout-white); }
+/* 上ぶた（透明）：ふちが白く光るガラスの球 */
+.sg-cap-glass { position: absolute; inset: 0; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.16) 0 45%, rgba(225,236,250,.55) 72%, rgba(255,255,255,.9) 98%);
+  box-shadow: inset 0 0 0 1px rgba(150,170,200,.55); }
+/* 下ぶた：球の下半分。左上から光、右下が暗い */
+.sg-cap-bot { position: absolute; inset: 0; border-radius: 50%; z-index: 2; clip-path: inset(50% 0 0 0);
+  background:
+    radial-gradient(circle at 34% 40%, rgba(255,255,255,.55) 0, rgba(255,255,255,.12) 22%, transparent 42%),
+    radial-gradient(circle at 50% 35%, transparent 52%, rgba(0,0,0,.38) 100%),
+    var(--c); }
+/* 合わせ目のふち（厚み）：楕円で見せて立体感を出す */
+.sg-cap-lip { position: absolute; left: 0; right: 0; top: 43%; height: 14%; border-radius: 50%; z-index: 2;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.15) 45%, rgba(0,0,0,.25)), var(--c);
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 1px rgba(0,0,0,.15);
+  clip-path: inset(48% 0 0 0); }
+.sg-cap-lip::before { /* ふちの内側（下ぶたの口の中が少し見える） */
+  content: ""; position: absolute; left: 4%; right: 4%; top: 18%; height: 64%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,.35), transparent 70%); }
+/* 全体のつや：左上の強い光と、右下の映りこみ */
+.sg-cap-shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
+  background:
+    radial-gradient(ellipse 22% 14% at 30% 20%, rgba(255,255,255,.95), rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 9% 5% at 72% 84%, rgba(255,255,255,.55), transparent 100%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(255,255,255,.35) 70%, transparent 76%); }
+/* 中に入っているカード（大きいカプセル用） */
+.sg-mini-card { height: 100%; aspect-ratio: 63 / 88; border-radius: 6px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 42%, #2f4275, #141c33 80%); box-shadow: inset 0 0 0 3px #c9a253, inset 0 0 0 5px #141c33, 0 2px 6px rgba(0,0,0,.35); }
+.sg-mini-card img { width: 66%; height: auto; border-radius: 8%; background: #fff; padding: 3%; }
+
+/* ---------- 開封シーン ---------- */
+.sg-scene { position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10, 14, 28, 0); transition: background .5s; overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.sg-scene.is-on { display: flex; }
+.sg-scene.is-dark { background: radial-gradient(ellipse at 50% 40%, rgba(31,43,77,.92), rgba(5,8,18,.97)); }
+.sg-glow { position: absolute; left: 50%; top: 44%; width: 90vmin; height: 90vmin; margin: -45vmin 0 0 -45vmin; border-radius: 50%; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle, var(--rc) 0, transparent 66%); pointer-events: none; }
+.sg-rays { position: absolute; left: 50%; top: 44%; width: 220vmax; height: 220vmax; border-radius: 50%; opacity: 0; pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: repeating-conic-gradient(from 0deg, var(--rc) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0, #000 16%, transparent 56%); mask: radial-gradient(circle, #000 0, #000 16%, transparent 56%); }
+.sg-rays.is-on { animation: sgRays 1.1s ease-out forwards, sgSpin 14s linear infinite; }
+@keyframes sgRays { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: .45; } }
+@keyframes sgSpin { to { rotate: 360deg; } }
+.sg-msg { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; color: #fff; font: 700 19px "Shippori Mincho", serif; letter-spacing: .2em; text-shadow: 0 0 10px #000; pointer-events: none; }
+
+/* 大きなカプセル */
+.sg-big { position: absolute; left: 50%; top: 44%; width: min(64vw, 270px); margin-left: calc(min(64vw, 270px) / -2); translate: 0 -50%; cursor: pointer;
+  transform: translateY(60vh) scale(.2); transition: transform .9s cubic-bezier(.2,1.3,.4,1); }
+.sg-big.is-in { transform: none; }
+.sg-big::after { /* 床の影 */
+  content: ""; position: absolute; left: 15%; right: 15%; bottom: -12%; height: 8%; border-radius: 50%; background: rgba(0,0,0,.5); filter: blur(8px); transition: opacity .3s; }
+.sg-big .sg-cap { filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+.sg-big .sg-cap-in { top: 10%; height: 72%; }
+.sg-big .sg-cap > div { transition: transform .75s cubic-bezier(.3,1.3,.5,1), opacity .6s; }
+.sg-big.is-wobble { animation: sgWob .5s infinite; }
+@keyframes sgWob { 0%,100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+.sg-big.is-hit .sg-cap { animation: sgHit .18s; }
+@keyframes sgHit { 50% { scale: .9 1.05; } }
+/* ひびが入って光がもれる */
+.sg-big.is-crack { animation: sgShake .07s linear infinite; }
+@keyframes sgShake { 0%,100% { translate: 0 -50%; } 25% { translate: -3px calc(-50% + 1px); } 75% { translate: 3px calc(-50% - 1px); } }
+.sg-big.is-crack .sg-cap-lip { box-shadow: 0 0 18px 6px #fff6d0, 0 0 40px 14px var(--rc); background: #fff; }
+.sg-big.is-crack .sg-cap-glass, .sg-big.is-crack .sg-cap-shine { transform: translateY(-5%); }
+/* ぱかっ：上ぶたは跳ね上がり、下ぶたは落ちる */
+.sg-big.is-open { animation: none; }
+.sg-big.is-open .sg-cap-glass, .sg-big.is-open .sg-cap-shine { transform: translate(-30%, -150%) rotate(-40deg); opacity: 0; }
+.sg-big.is-open .sg-cap-bot, .sg-big.is-open .sg-cap-lip { transform: translate(20%, 160%) rotate(25deg); opacity: 0; }
+.sg-big.is-open .sg-cap-in { opacity: 0; transition: opacity .1s; }
+.sg-big.is-open::after { opacity: 0; }
+.sg-cutin { position: absolute; left: -10%; right: -10%; top: 14%; padding: 12px 0; z-index: 3; pointer-events: none; text-align: center;
+  color: #fff; font: 800 24px "Shippori Mincho", serif; letter-spacing: .3em; transform: translateX(-120%) skewY(-6deg); }
+.sg-cutin.is-on { animation: sgCut 1.3s ease-out forwards; }
+@keyframes sgCut { 0% { transform: translateX(-120%) skewY(-6deg); } 25%,75% { transform: translateX(0) skewY(-6deg); } 100% { transform: translateX(120%) skewY(-6deg); } }
+.sg-flash { position: fixed; inset: 0; z-index: 75; background: radial-gradient(circle at 50% 42%, #fff, rgba(255,246,214,.7) 40%, transparent 75%); opacity: 0; pointer-events: none; }
+.sg-flash.is-on { animation: sgFlash .8s ease-out; }
+@keyframes sgFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+.sg-fx { position: fixed; inset: 0; z-index: 76; pointer-events: none; }
+
+/* ---------- カード（トレーディングカード風） ---------- */
+.sgc-wrap { position: absolute; left: 50%; top: 44%; width: min(290px, 74vw, calc((100svh - 190px) * .716)); translate: -50% -50%; perspective: 1100px; pointer-events: none; z-index: 2; }
+.sgc { --s: .3; --ty: 0px; --rot: 180deg; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  --cA: #f3c14b; --cB: #8a5a0c; --cC: #fff3c4; --bg1: #fff8e6; --bg2: #f3dfa8; --ink: #2a1a04; --plate1: #6b4306; --plate2: #2e1c02; --pt: #fff2c8;
+  position: relative; width: 100%; aspect-ratio: 63 / 88; border-radius: 15px; opacity: 0; transform-style: preserve-3d;
+  transform: translateY(var(--ty)) scale(var(--s)) rotateX(var(--rx)) rotateY(calc(var(--rot) + var(--ry))); }
+.sgc.is-rise { opacity: 1; --s: 1; --ty: -2%; transition: transform 1.05s cubic-bezier(.2,1.1,.3,1), opacity .2s; animation: sgcSway 1.05s ease-out; }
+@keyframes sgcSway { 0% { rotate: 0 0 1 0deg; } 40% { rotate: 0 0 1 -6deg; } 70% { rotate: 0 0 1 4deg; } 100% { rotate: 0 0 1 0deg; } }
+.sgc.is-flip1 { opacity: 1; --s: 1.02; --rot: 270deg; transition: transform .32s cubic-bezier(.55,0,.9,.45); }
+.sgc.is-front { opacity: 1; --s: 1; --rot: 360deg; transition: transform .75s cubic-bezier(.15,.9,.3,1.18); }
+.sgc.is-live { opacity: 1; --s: 1; --rot: 360deg; transition: transform .15s linear; }
+.sgc-inner, .sgc-foil, .sgc-glare, .sgc-gloss, .sgc-back { position: absolute; inset: 0; border-radius: 15px; }
+.sgc.showback .sgc-inner, .sgc.showback .sgc-foil, .sgc.showback .sgc-glare, .sgc.showback .sgc-gloss { visibility: hidden; }
+.sgc:not(.showback) .sgc-back { visibility: hidden; }
+.sgc-back { transform: rotateY(180deg); }
+/* 表 */
+.sgc-inner { padding: 9px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); overflow: hidden;
+  background: linear-gradient(135deg, var(--cC) 0%, var(--cA) 18%, var(--cB) 38%, var(--cA) 55%, var(--cC) 70%, var(--cB) 100%);
+  box-shadow: 0 0 0 2px #0b0b0b, 0 1px 0 2px #d8d8d8, 0 2px 0 2px #bdbdbd, 0 3px 0 2px #a8a8a8, 0 4px 0 2px #8a8a8a, 0 18px 30px rgba(0,0,0,.55), 0 40px 60px rgba(0,0,0,.45); }
+.sgc-inner::before { content: ""; position: absolute; inset: 7px; border-radius: 9px; z-index: 0;
+  background: repeating-linear-gradient(45deg, rgba(0,0,0,.025) 0 2px, transparent 2px 6px), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.6), transparent 60%), linear-gradient(180deg, var(--bg1), var(--bg2));
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 18px rgba(0,0,0,.12); }
+.sgc-inner > * { position: relative; z-index: 1; }
+.sgc-head { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+.sgc-sym { width: 52px; height: 52px; flex: none; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden;
+  box-shadow: 0 0 0 3px var(--cA), 0 0 0 5px var(--cB), 0 0 0 6px #000, 0 4px 10px rgba(0,0,0,.4); }
+.sgc-sym img { width: 84%; height: 84%; object-fit: contain; }
+.sgc-title { flex: 1; min-width: 0; background: linear-gradient(180deg, var(--plate1), var(--plate2)); border-radius: 6px; padding: 4px 9px 5px; color: var(--pt);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 0 1px var(--cA); }
+.sgc-cat { font: 700 10px "Noto Sans JP", sans-serif; letter-spacing: .18em; color: var(--cC); opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgc-name { font: 800 19px/1.2 "Shippori Mincho", serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+.sgc-photo { position: relative; flex: 1; min-height: 0; margin: 3px 3px 0; border-radius: 6px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+  background: radial-gradient(ellipse at 50% 60%, #fff 0, #fbf6ea 45%, #efe3c8 100%);
+  box-shadow: 0 0 0 3px var(--cB), 0 0 0 4px var(--cA), inset 0 0 24px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.3); }
+.sgc-photo::before { /* 瓶のうしろの光 */
+  content: ""; position: absolute; left: 50%; top: 55%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(201,162,83,.16) 0 8deg, transparent 8deg 20deg); }
+.sgc-bottle { position: relative; height: 90%; margin-bottom: 3%; }
+.sgc-radar { position: absolute; right: 4px; top: 4px; width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.82); box-shadow: 0 1px 4px rgba(0,0,0,.2); display: grid; place-items: center; }
+.sgc-radar svg { width: 100%; height: 100%; }
+.sgc-tag { position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.sgc-tag span { font: 700 10px "Noto Sans JP", sans-serif; padding: 2px 7px; border-radius: 99px; color: #fff; background: var(--plate1); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.sgc-desc { font: 600 12.5px/1.6 "Klee One", "Shippori Mincho", serif; padding: 7px 9px; border-radius: 6px; background: rgba(255,255,255,.8); color: #222; box-shadow: inset 0 0 0 1px var(--cB); }
+.sgc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 10.5px; color: var(--ink); }
+.sgc-meta span { background: rgba(255,255,255,.6); border-radius: 5px; padding: 4px 7px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); min-width: 0; }
+.sgc-meta b { display: block; font-size: 12px; color: #1b1408; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgc-foot { display: flex; justify-content: space-between; font: 700 9px "Cinzel", serif; letter-spacing: .2em; color: var(--plate1); padding: 0 3px; }
+/* ホログラム・つや */
+.sgc-foil { pointer-events: none; mix-blend-mode: overlay; opacity: .9;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,120,200,.35) 35%, rgba(120,220,255,.35) 45%, rgba(160,255,160,.3) 55%, rgba(255,240,120,.35) 65%, transparent 80%);
+  background-size: 250% 250%; background-position: calc(var(--mx) * 2) 50%; }
+.sgc-glare { pointer-events: none; opacity: .75; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.95), rgba(255,255,255,.25) 25%, transparent 55%); }
+.sgc-gloss { pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) calc(var(--mx) - 6%), rgba(255,255,255,.05) calc(var(--mx) + 4%), transparent 70%); }
+/* 限定・店主のおすすめ：黒地に虹の枠 */
+.sgc.is-special .sgc-inner { background: conic-gradient(from 0deg, #ff4d4d, #ffb340, #fff35c, #4dff88, #4dc3ff, #9a5cff, #ff4dd2, #ff4d4d); }
+.sgc.is-special .sgc-inner::before { background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px), radial-gradient(ellipse at 50% 0%, rgba(255,215,90,.35), transparent 60%), linear-gradient(180deg, #22222a, #0b0b10); }
+.sgc.is-special .sgc-foil { background: linear-gradient(115deg, rgba(255,80,80,.45), rgba(255,200,80,.45), rgba(80,255,140,.45), rgba(80,180,255,.45), rgba(200,100,255,.45), rgba(255,80,80,.45)); background-size: 300% 300%; background-position: calc(var(--mx) * 3) 50%; }
+.sgc.is-special .sgc-foot { color: #ffd34d; }
+.sgc.is-special .sgc-meta span { background: rgba(255,255,255,.88); }
+/* 裏（たら福） */
+.sgc-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 1px, transparent 1px 9px),
+    radial-gradient(circle at 50% 42%, #2f4275 0%, #1f2b4d 45%, #0e1630 100%);
+  box-shadow: 0 0 0 2px #0b0b0b, inset 0 0 0 6px #e8edf6, inset 0 0 0 8px #141c33, inset 0 0 0 9px #c9a253, 0 20px 46px rgba(0,0,0,.75); }
+.sgc-back-frame { position: absolute; inset: 18px; border-radius: 10px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(201,162,83,.8), inset 0 0 0 6px rgba(201,162,83,.35); }
+.sgc-back-plate { width: 64%; padding: 12px; border-radius: 12px; background: linear-gradient(180deg, #fff, #eef2f8);
+  box-shadow: 0 0 0 3px #c9a253, 0 0 0 5px #141c33, 0 0 0 6px #c9a253, 0 10px 24px rgba(0,0,0,.45), 0 0 40px rgba(120,170,255,.35); }
+.sgc-back-plate img { display: block; width: 100%; height: auto; }
+.sgc-back-title { font: 800 18px "Shippori Mincho", serif; letter-spacing: .35em; color: #f3e2a8; text-shadow: 0 0 10px rgba(255,214,120,.5); }
+.sgc-back-sub { font: 700 10px "Cinzel", serif; letter-spacing: .45em; color: #9fb4d8; }
+/* カードのうしろの光 */
+.sgc-halo { position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(circle, rgba(255,211,77,.4), transparent 60%); }
+.sgc-wrap.is-out .sgc-halo { opacity: 1; }
+/* 下のボタン */
+.sg-btns { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(340px, 92vw); translate: -50% 0; z-index: 4;
+  padding: 10px 10px 8px; border-radius: 14px; background: rgba(8,10,20,.82); box-shadow: 0 -6px 20px rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transition: opacity .4s; }
+.sg-btns.is-on { opacity: 1; pointer-events: auto; }
+.sg-btns p { text-align: center; font-size: 12px; color: #d8cfbf; margin: 0 0 8px; }
+.sg-btns div { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+.sg-btns button { height: 48px; border-radius: 12px; border: 0; font: 700 15px "Noto Sans JP", sans-serif; cursor: pointer; }
+.sg-btns .sg-again { background: #fff; color: #1f2b4d; }
+.sg-btns .sg-more { background: linear-gradient(180deg, #d24a3c, #b8362a); color: #fff; box-shadow: 0 3px 0 #7d2219; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-side, .sg-tap, .sg-big.is-wobble, .sg-big.is-crack { animation: none; }
+}
+
+  </style>
 
   <script>
     tailwind.config = {
@@ -2067,6 +2344,382 @@
       if (/[?&]gacha\b/.test(location.search)) setTab("shindan");
     })();
   </script>
-  <script src="sake-gacha.js"></script>
+  <!-- 酒ガチャの動き -->
+  <script>
+// =============================================================
+//  たら福の酒ガチャ
+//  ハンドルを回す → 取り出し口にカプセル → 暗転してカプセルが大きく
+//  → タップでひびが入り、ぱかっと開く → 中からカードが出てきて、くるっと表に
+//
+//  index.html のあとに読み込みます（available / bottleSvg / radar / themeColor /
+//  openProduct / esc / reduceMotion / TYPE_INFO を使います）。
+// =============================================================
+const SAKE_GACHA = {
+  // ガチャに入れるお酒の種類（お品書きの category）。空 [] ならお品書きの全部
+  categories: ["日本酒"],
+  logo: "image/tarafuku-logo.webp",
+  // 中身が見えるカプセルに入れる瓶の写真
+  capsuleBottles: ["image/sake-green.webp", "image/sake-brown.webp"],
+  // カプセルの色（窓の中に並ぶもの）
+  capsuleColors: ["#1f2b4d", "#b8362a", "#c9a253", "#2f5d8a", "#d9822b", "#b98a55", "#2f4275", "#b8362a"],
+  // 「限定・店主のおすすめ」（special: true）のカプセルの色
+  specialColor: "#d4a63c",
+  // カードの色（甘口 / 辛口 / ワイン）
+  cardThemes: {
+    "甘":  { cA: "#f3c14b", cB: "#8a5a0c", cC: "#fff3c4", bg1: "#fff8e6", bg2: "#f3dfa8", ink: "#2a1a04", plate1: "#6b4306", plate2: "#2e1c02", pt: "#fff2c8" },
+    "辛":  { cA: "#a9c6ec", cB: "#1f3a6b", cC: "#eef5ff", bg1: "#f7fbff", bg2: "#d8e5f4", ink: "#0d1a33", plate1: "#24427a", plate2: "#0d1a33", pt: "#eaf3ff" },
+    wine:  { cA: "#e79ab0", cB: "#6e1230", cC: "#ffe6ee", bg1: "#fff6f8", bg2: "#f2cfd9", ink: "#2b0611", plate1: "#7a1838", plate2: "#2b0611", pt: "#ffe6ee" }
+  },
+  // カードの下に出る名前
+  cardFooter: "TARAFUKU SAKE GACHA"
+};
+
+const sakeGacha = (() => {
+  let busy = false, phase = "idle", pick = null, shownColor = "", taps = 0, need = 0, timers = [];
+  const $ = id => document.getElementById(id);
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const isSpecial = d => !!d.special;
+  const capColor = d => isSpecial(d) ? SAKE_GACHA.specialColor : themeColor(d);
+  const store = {
+    get(k, f) { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---- カプセル（content: "logo" / "card" / 瓶の写真のパス） ----
+  function capsule(color, content, extraStyle = "") {
+    const inner = content === "logo" ? `<div class="sg-cap-in is-logo"><img src="${SAKE_GACHA.logo}" alt=""></div>`
+      : content === "card" ? `<div class="sg-cap-in"><div class="sg-mini-card"><img src="${SAKE_GACHA.logo}" alt=""></div></div>`
+      : `<div class="sg-cap-in is-bottle"><img src="${content}" alt=""></div>`;
+    return `<div class="sg-cap" style="--c:${color};${extraStyle}"><div class="sg-cap-glass"></div>${inner}<div class="sg-cap-bot"></div><div class="sg-cap-lip"></div><div class="sg-cap-shine"></div></div>`;
+  }
+
+  // ---- ガチャ本体を描く ----
+  function render() {
+    const host = $("sake-gacha");
+    if (!host || host.dataset.ready) return;
+    host.dataset.ready = "1";
+    const caps = [];
+    const rows = [[6, 0], [6, 16], [6, 32], [5, 48], [4, 63]];   // [個数, 下からの位置%]
+    let n = 0;
+    rows.forEach(([count, bottom], ri) => {
+      for (let i = 0; i < count; i++, n++) {
+        const w = 100 / count;
+        const left = i * w - 4 + (ri % 2 ? w * .25 : 0) + (Math.sin(n * 7) * 3);
+        const c = SAKE_GACHA.capsuleColors[n % SAKE_GACHA.capsuleColors.length];
+        const content = n % 3 === 1 ? "logo" : SAKE_GACHA.capsuleBottles[n % 2];
+        caps.push(capsule(c, content, `position:absolute;left:${left}%;bottom:${bottom - 4}%;width:23%;--r:${(Math.sin(n * 13) * 35).toFixed(0)}deg`));
+      }
+    });
+    host.innerHTML = `
+      <div class="sg-stage">
+        <div class="sg-side sg-side-l">${capsule("#b8362a", SAKE_GACHA.capsuleBottles[0])}</div>
+        <div class="sg-machine-wrap">
+          <div class="sg-machine" id="sg-machine">
+            <div class="sg-lid"><img src="${SAKE_GACHA.logo}" alt="">酒ガチャ</div>
+            <div class="sg-jar">${caps.join("")}</div>
+            <div class="sg-neck"></div>
+            <div class="sg-base">
+              <div class="sg-base-bg"></div>
+              <div class="sg-plate">
+                <span class="sg-tap">ここを回す！</span>
+                <button class="sg-handle" id="sg-handle" aria-label="ガチャを回す" onclick="sakeGacha.spin()"><span class="sg-handle-bar" id="sg-bar">福</span></button>
+              </div>
+              <div class="sg-chute"><div class="sg-drop" id="sg-drop"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sg-side sg-side-r">${capsule("#1f2b4d", "logo")}</div>
+      </div>`;
+
+    // 開封シーン（body の直下に1つだけ）
+    const layer = document.createElement("div");
+    layer.className = "sg";
+    layer.innerHTML = `
+      <div class="sg-scene" id="sg-scene">
+        <div class="sg-glow" id="sg-glow"></div>
+        <div class="sg-rays" id="sg-rays"></div>
+        <div class="sg-cutin" id="sg-cutin"></div>
+        <div class="sg-big" id="sg-big" onclick="sakeGacha.tapBig()"></div>
+        <div class="sgc-wrap" id="sgc-wrap"><div class="sgc-halo"></div><div class="sgc" id="sgc"></div></div>
+        <div class="sg-msg" id="sg-msg"></div>
+        <div class="sg-btns" id="sg-btns">
+          <p>気になったら、スタッフにこのカードを見せてね</p>
+          <div><button class="sg-again" onclick="sakeGacha.reset()">もう一回</button><button class="sg-more" onclick="sakeGacha.more()">このお酒をくわしく</button></div>
+        </div>
+      </div>
+      <div class="sg-flash" id="sg-flash"></div>
+      <canvas class="sg-fx" id="sg-fx"></canvas>`;
+    document.body.appendChild(layer);
+    fx.init($("sg-fx"));
+    tilt();
+  }
+
+  // ---- 音（ファイルなし。端末の中で鳴らす） ----
+  let ac;
+  function tone(f, d = .15, type = "sine", v = .2, delay = 0, f2) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    gari:  () => { for (let i = 0; i < 10; i++) tone(170 + Math.random() * 60, .05, "square", .1, i * .14); },
+    pon:   () => { tone(320, .08, "sine", .3); tone(130, .25, "sine", .3, .05); },
+    tap:   () => { tone(520, .06, "triangle", .2); tone(260, .1, "sine", .18); },
+    up:    () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .18, "sawtooth", .1, i * .06)),
+    crack: () => { tone(900, .5, "sawtooth", .06, 0, 2400); tone(60, .5, "sine", .3); },
+    pop:   () => { tone(700, .12, "triangle", .3, 0, 200); tone(1400, .08, "square", .08, .02); },
+    rise:  () => tone(300, .9, "sine", .12, 0, 1200),
+    flip:  () => tone(1600, .08, "triangle", .12),
+    fan:   sp => (sp ? [523, 659, 784, 1047, 1319, 1568, 2093] : [523, 659, 784, 1047]).forEach((f, i) => { tone(f, .4, "triangle", .16, i * .08); tone(f / 2, .4, "sine", .1, i * .08); })
+  };
+  const vib = p => { if (navigator.vibrate) navigator.vibrate(p); };
+  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  function pool() {
+    const all = available();
+    const cats = SAKE_GACHA.categories || [];
+    const p = cats.length ? all.filter(d => cats.includes(d.category)) : all;
+    return p.length ? p : all;
+  }
+
+  // ① ハンドルを回す
+  function spin() {
+    render();
+    const list = pool();
+    if (busy || !list.length) return;
+    pick = list[Math.floor(Math.random() * list.length)];
+    busy = true;
+    if (reduceMotion()) { openScene(); showCard(true); return; }
+    phase = "turning";
+    // 限定のお酒は、はじめ普通の色で見せて、途中で金色に変わることがある
+    shownColor = isSpecial(pick) && Math.random() < .6 ? themeColor(pick) : capColor(pick);
+    const m = $("sg-machine");
+    try { m.scrollIntoView({ behavior: "smooth", block: "end" }); } catch (e) {}
+    m.classList.add("is-busy", "is-mixing");
+    const bar = $("sg-bar");
+    bar.style.setProperty("--rot", ((parseFloat(bar.style.getPropertyValue("--rot")) || 0) + 720) + "deg");
+    sfx.gari(); vib([30, 100, 30, 100, 30, 100, 30]);
+    later(drop, 1600);
+  }
+
+  // ② 取り出し口にカプセル
+  function drop() {
+    const m = $("sg-machine");
+    m.classList.remove("is-mixing");
+    if (isSpecial(pick)) m.classList.add("is-glow");
+    const d = $("sg-drop");
+    d.innerHTML = capsule(shownColor, "logo");
+    restart(d, "is-in");
+    sfx.pon(); vib(60);
+    later(zoom, 1000);
+  }
+
+  function openScene() {
+    const scene = $("sg-scene");
+    scene.classList.add("is-on");
+    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add("is-dark")));
+    $("sgc-wrap").classList.remove("is-out");
+    $("sgc").className = "sgc";
+    $("sg-btns").classList.remove("is-on");
+  }
+
+  // ③ 暗転して、カプセルが大きく
+  function zoom() {
+    phase = "capsule";
+    openScene();
+    const scene = $("sg-scene"), big = $("sg-big");
+    scene.style.setProperty("--rc", shownColor);
+    big.className = "sg-big";
+    big.innerHTML = capsule(shownColor, "card");
+    requestAnimationFrame(() => requestAnimationFrame(() => big.classList.add("is-in")));
+    $("sg-glow").style.opacity = .3;
+    taps = 0; need = isSpecial(pick) ? 5 : 3;
+    $("sg-msg").textContent = "";
+    later(() => { big.classList.add("is-wobble"); $("sg-msg").textContent = "タップして開けよう！"; }, 900);
+  }
+
+  // ④ タップ → (金色に) → ひび → ぱかっ
+  function tapBig() {
+    const big = $("sg-big");
+    if (phase !== "capsule" || !big.classList.contains("is-wobble")) return;
+    taps++; sfx.tap(); vib(25);
+    restart(big, "is-hit");
+    $("sg-glow").style.opacity = Math.min(1, .3 + taps / need * .7);
+    fx.burst(innerWidth / 2, innerHeight * .44, 10, [shownColor, "#fff"]);
+    $("sg-msg").textContent = need - taps > 0 ? `あと ${need - taps} 回！` : "";
+    if (shownColor !== capColor(pick) && taps === need - 2) {
+      shownColor = capColor(pick);
+      big.querySelector(".sg-cap").style.setProperty("--c", shownColor);
+      $("sg-scene").style.setProperty("--rc", shownColor);
+      const ci = $("sg-cutin");
+      ci.textContent = "金色に変わった！？";
+      ci.style.background = `linear-gradient(90deg, transparent, ${shownColor} 20%, ${shownColor} 80%, transparent)`;
+      restart(ci, "is-on"); sfx.up(); vib([60, 40, 60]);
+    }
+    if (taps >= need) crack();
+  }
+
+  function crack() {
+    phase = "opening";
+    const big = $("sg-big");
+    big.classList.remove("is-wobble", "is-hit"); big.classList.add("is-crack");
+    $("sg-glow").style.opacity = 1;
+    sfx.crack(); vib([20, 20, 20, 20, 20, 20, 20]);
+    later(() => {
+      big.classList.remove("is-crack"); big.classList.add("is-open");
+      restart($("sg-rays"), "is-on");
+      sfx.pop(); vib(80);
+      fx.burst(innerWidth / 2, innerHeight * .44, 40, [shownColor, "#fff", "#f3d28b"], true);
+      showCard(false);
+    }, 650);
+  }
+
+  // ⑤ カプセルからカードが出てきて、くるっと表に
+  function showCard(instant) {
+    const d = pick, sp = isSpecial(d);
+    const no = store.get("sakeGachaNo", 0) + 1; store.set("sakeGachaNo", no);
+    const th = d.category === "ワイン" ? SAKE_GACHA.cardThemes.wine : (SAKE_GACHA.cardThemes[d.type] || SAKE_GACHA.cardThemes["辛"]);
+    const card = $("sgc");
+    card.className = "sgc showback" + (sp ? " is-special" : "");
+    Object.entries(th).forEach(([k, v]) => card.style.setProperty("--" + k, v));
+    ["--rx", "--ry"].forEach(k => card.style.setProperty(k, "0deg"));
+    const cat = [d.category, d.grade, d.prefecture].filter(Boolean).join("・");
+    const tags = [sp ? "限定" : "", ...(d.tags || [])].filter(Boolean).slice(0, 2);
+    const desc = d.catch || d.comment || "";
+    const taste = (d.keywords || []).slice(0, 3).join("・") || (TYPE_INFO[d.type] || {}).word || "";
+    const pair = (d.matching || []).slice(0, 2).join("・") || "おまかせで";
+    card.innerHTML = `
+      <div class="sgc-inner">
+        <div class="sgc-head">
+          <div class="sgc-sym"><img src="${SAKE_GACHA.logo}" alt=""></div>
+          <div class="sgc-title"><div class="sgc-cat">${esc(cat)}</div><div class="sgc-name">${esc(d.name)}</div></div>
+        </div>
+        <div class="sgc-photo">
+          ${bottleSvg(d, "sgc-bottle")}
+          ${tags.length ? `<div class="sgc-tag">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+          <div class="sgc-radar">${radar(d, 84, false)}</div>
+        </div>
+        ${desc ? `<div class="sgc-desc">${esc(desc)}</div>` : ""}
+        <div class="sgc-meta"><span>味わい<b>${esc(taste)}</b></span><span>合わせるなら<b>${esc(pair)}</b></span></div>
+        <div class="sgc-foot"><span>${esc(SAKE_GACHA.cardFooter)}</span><span>No.${String(no).padStart(3, "0")}</span></div>
+      </div>
+      <div class="sgc-foil"></div><div class="sgc-glare"></div><div class="sgc-gloss"></div>
+      <div class="sgc-back">
+        <div class="sgc-back-frame"></div>
+        <div class="sgc-back-plate"><img src="${SAKE_GACHA.logo}" alt=""></div>
+        <div class="sgc-back-title">酒ガチャ</div>
+        <div class="sgc-back-sub">TARAFUKU</div>
+      </div>`;
+    const front = () => {
+      card.classList.remove("showback", "is-flip1"); void card.offsetWidth;
+      card.classList.add("is-front");
+      fitName(card);
+      $("sgc-wrap").classList.add("is-out");
+      restart($("sg-flash"), "is-on");
+      sfx.fan(sp); vib([40, 60, 90]);
+      const cols = sp ? ["#ff4d4d", "#ffb340", "#fff35c", "#4dff88", "#4dc3ff", "#9a5cff"] : [th.cA, "#fff", "#f3d28b", th.cB];
+      fx.burst(innerWidth / 2, innerHeight * .4, sp ? 200 : 100, cols, true);
+      if (sp) { later(() => fx.burst(innerWidth * .15, innerHeight * .3, 80, cols, true), 350); later(() => fx.burst(innerWidth * .85, innerHeight * .3, 80, cols, true), 650); }
+      later(() => { card.classList.remove("is-front"); card.classList.add("is-live"); card.dataset.t0 = performance.now(); }, 800);
+      later(() => $("sg-btns").classList.add("is-on"), 1000);
+    };
+    if (instant) { card.classList.remove("showback"); card.classList.add("is-live"); fitName(card); $("sg-btns").classList.add("is-on"); return; }
+    // カプセルの位置から、裏向きのまま浮かび上がる
+    void card.offsetWidth;
+    card.classList.add("is-rise"); sfx.rise();
+    later(() => { card.classList.remove("is-rise"); card.classList.add("is-flip1"); sfx.flip(); }, 1150);
+    later(front, 1150 + 320);
+  }
+
+  // 名前が長いときは1行におさまるまで小さく
+  function fitName(card) {
+    const nm = card.querySelector(".sgc-name"); if (!nm) return;
+    nm.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(nm).fontSize);
+    while (nm.clientWidth && nm.scrollWidth > nm.clientWidth + 1 && fs > 11) { fs -= .5; nm.style.fontSize = fs + "px"; }
+  }
+
+  // カードを指で傾ける／触っていないときは、ゆっくり揺れて光が流れる
+  function tilt() {
+    const scene = $("sg-scene");
+    let lastTouch = 0;
+    const live = () => { const c = $("sgc"); return c && c.classList.contains("is-live") ? c : null; };
+    const move = (x, y) => {
+      const c = live(); if (!c) return;
+      const r = c.getBoundingClientRect();
+      const px = Math.max(-.6, Math.min(.6, (x - r.left) / r.width - .5)), py = Math.max(-.6, Math.min(.6, (y - r.top) / r.height - .5));
+      c.style.setProperty("--rx", (-py * 18).toFixed(2) + "deg"); c.style.setProperty("--ry", (px * 22).toFixed(2) + "deg");
+      c.style.setProperty("--mx", ((px + .5) * 100).toFixed(1) + "%"); c.style.setProperty("--my", ((py + .5) * 100).toFixed(1) + "%");
+    };
+    scene.addEventListener("pointermove", e => { lastTouch = performance.now(); move(e.clientX, e.clientY); });
+    scene.addEventListener("pointerdown", e => { lastTouch = performance.now(); move(e.clientX, e.clientY); });
+    const idle = now => {
+      const c = live();
+      if (c && now - lastTouch > 1500) {
+        const t = (now - (+c.dataset.t0 || 0)) / 1000;
+        const rx = Math.sin(t * .9) * 7, ry = Math.sin(t * .6 + 1) * 12;
+        c.style.setProperty("--rx", rx.toFixed(2) + "deg"); c.style.setProperty("--ry", ry.toFixed(2) + "deg");
+        c.style.setProperty("--mx", (50 + ry * 3).toFixed(1) + "%"); c.style.setProperty("--my", (50 - rx * 4).toFixed(1) + "%");
+      }
+      requestAnimationFrame(idle);
+    };
+    requestAnimationFrame(idle);
+  }
+
+  function reset() {
+    const scene = $("sg-scene");
+    if (!scene) return;
+    timers.forEach(clearTimeout); timers = [];
+    scene.classList.remove("is-on", "is-dark");
+    $("sg-rays").classList.remove("is-on");
+    $("sg-glow").style.opacity = 0;
+    $("sg-big").className = "sg-big"; $("sg-big").innerHTML = "";
+    $("sgc").className = "sgc"; $("sgc-wrap").classList.remove("is-out");
+    $("sg-btns").classList.remove("is-on");
+    $("sg-drop").classList.remove("is-in");
+    $("sg-machine").classList.remove("is-busy", "is-glow", "is-mixing");
+    busy = false; phase = "idle";
+  }
+
+  function more() { const id = pick && pick.id; reset(); if (id) openProduct(id); }
+
+  // ---- 紙吹雪 ----
+  const fx = (() => {
+    let cv, cx, parts = [], running = false;
+    function init(c) { cv = c; cx = cv.getContext("2d"); size(); addEventListener("resize", size); }
+    function size() { if (!cv) return; cv.width = innerWidth; cv.height = innerHeight; }
+    function burst(x, y, n, cols, petal) {
+      if (!cv) return;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, v = (petal ? 4 : 2) + Math.random() * (petal ? 9 : 4);
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (petal ? 4 : 2), r: petal ? 4 + Math.random() * 5 : 2 + Math.random() * 2,
+          c: cols[i % cols.length], rot: Math.random() * 6, life: petal ? 160 : 40, petal });
+      }
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    }
+    function loop() {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      parts = parts.filter(p => p.life-- > 0);
+      for (const p of parts) {
+        p.vy += p.petal ? .12 : .2; p.vx *= .98; p.x += p.vx + (p.petal ? Math.sin(p.life / 10) : 0); p.y += p.vy; p.rot += .1;
+        cx.save(); cx.globalAlpha = Math.min(1, p.life / 30); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+        cx.beginPath(); p.petal ? cx.rect(-p.r, -p.r * .5, p.r * 2, p.r) : cx.arc(0, 0, p.r, 0, Math.PI * 2); cx.fill(); cx.restore();
+      }
+      if (parts.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+    }
+    return { init, burst };
+  })();
+
+  return { render, spin, tapBig, reset, more };
+})();
+
+// ページを開いたときに、ガチャ本体を描いておく
+sakeGacha.render();
+
+  </script>
 </body>
 </html>

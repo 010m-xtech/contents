@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700;800&family=Klee+One:wght@400;600&family=Cinzel:wght@700&family=Yuji+Syuku&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="sake-gacha.css">
 
   <script>
     tailwind.config = {
@@ -724,33 +725,6 @@
     @keyframes chochinSwing { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
     @media (prefers-reduced-motion: reduce) { .opening-chochin, .mini-chochin img { animation: none; } }
 
-    /* 酒ガチャ（仮の見た目） */
-    .gacha-machine { width: 150px; margin: 4px auto 0; }
-    .gacha-dome {
-      position: relative; width: 150px; height: 130px; border-radius: 75px 75px 10px 10px; overflow: hidden;
-      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.9), rgba(255,255,255,.25) 30%, rgba(200,220,240,.18) 60%), #e9eef5;
-      border: 4px solid var(--ai); border-bottom: none;
-    }
-    .gacha-dome i {
-      position: absolute; left: var(--x); top: var(--y); width: 34px; height: 34px; border-radius: 50%;
-      background: linear-gradient(to bottom, var(--c) 50%, #fffaf0 50%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12);
-    }
-    .gacha-body {
-      position: relative; height: 80px; background: linear-gradient(#2a3a66, #1f2b4d); border-radius: 0 0 12px 12px;
-      border-bottom: 5px solid #b98a55;
-    }
-    .gacha-handle {
-      position: absolute; left: 50%; top: 14px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
-      background: #fffaf0; box-shadow: 0 0 0 4px #b98a55;
-    }
-    .gacha-handle::before { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 5px; background: var(--beni); }
-    .gacha-slot { position: absolute; right: 12px; bottom: 10px; width: 30px; height: 22px; border-radius: 6px; background: #0f1424; }
-    .gacha-machine.is-spinning .gacha-handle { animation: gachaTurn .65s ease-in-out 2; }
-    .gacha-machine.is-spinning .gacha-dome i { animation: gachaShake .18s ease-in-out infinite alternate; }
-    .gacha-machine.is-spinning .gacha-dome i:nth-child(2n) { animation-delay: -.09s; }
-    @keyframes gachaTurn { to { transform: rotate(360deg); } }
-    @keyframes gachaShake { from { transform: translate(-4px, 3px) rotate(-20deg); } to { transform: translate(4px, -4px) rotate(25deg); } }
-
     /* 右下のボタンが縮まないように（中身の幅に合わせる） */
     .fab { width: max-content; white-space: nowrap; }
     .fab-ic { flex-shrink: 0; }
@@ -815,22 +789,16 @@
     <!-- ================= 好み診断（index.html の診断と同じ流れ） ================= -->
     <main id="view-shindan" class="hidden px-4">
 
-      <!-- 酒ガチャ（仮：お品書きからランダムに1本。本番の演出は別リポジトリで作って差し替え） -->
-      <section id="shindan-gacha" class="pt-2">
+      <!-- 酒ガチャ（本体・演出は sake-gacha.js / sake-gacha.css） -->
+      <section id="shindan-gacha" class="pt-2 sg">
         <div class="tf-band" style="--photo:url('image/tarafuku-sakedana.webp')">
           <img class="tf-band-logo" src="image/tarafuku-logo.webp" alt="たら福">
           <div class="tf-band-text"><span class="tf-band-sub">SAKE GACHA</span><p>今夜の一杯は<br>運まかせ</p></div>
         </div>
-        <div class="card p-6 text-center mt-3">
-          <div id="gacha-machine" class="gacha-machine" aria-hidden="true">
-            <div class="gacha-dome">
-              <i style="--x:18%;--y:52%;--c:#b8362a"></i><i style="--x:46%;--y:62%;--c:#e8c48f"></i><i style="--x:70%;--y:46%;--c:#2f4275"></i>
-              <i style="--x:32%;--y:30%;--c:#fffaf0"></i><i style="--x:58%;--y:24%;--c:#b8362a"></i><i style="--x:30%;--y:72%;--c:#2f4275"></i>
-            </div>
-            <div class="gacha-body"><span class="gacha-handle"></span><span class="gacha-slot"></span></div>
-          </div>
-          <p class="font-mincho font-extrabold text-xl leading-snug mt-5">お品書きの中から<br>ランダムで1本、出てきます</p>
-          <p class="text-sm text-muted mt-2">何が出るかは、回してのお楽しみ。</p>
+        <div class="card p-4 pb-6 text-center mt-3">
+          <div id="sake-gacha"></div>
+          <p class="font-mincho font-extrabold text-xl leading-snug mt-5">お品書きの日本酒から<br>1本、出てきます</p>
+          <p class="text-sm text-muted mt-2">ハンドルを回して、カプセルを開けてね。</p>
           <button onclick="spinGacha()" class="btn-primary mt-5"><span>ガチャを回す</span><i class="fa-solid fa-rotate-right text-sm"></i></button>
         </div>
       </section>
@@ -1344,29 +1312,15 @@
     const SHINDAN_STEPS = ["intro", "quiz", "analyzing", "result"];
 
     // =============================================================
-    //  酒ガチャ（仮）：お品書きからランダムに1本出して、お酒のページを開く
-    //  本番のガチャ演出は別リポジトリで作って、ここを差し替える
+    //  酒ガチャ：ガチャ本体と演出は sake-gacha.js
     // =============================================================
     function showGacha() {
       SHINDAN_STEPS.forEach(st => document.getElementById("shindan-" + st).classList.add("hidden"));
       document.getElementById("shindan-analyzing").classList.remove("flex");
       document.getElementById("shindan-gacha").classList.remove("hidden");
+      if (typeof sakeGacha !== "undefined") sakeGacha.render();
     }
-    let gachaSpinning = false;
-    function spinGacha() {
-      const pool = available();
-      if (!pool.length || gachaSpinning) return;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      const machine = document.getElementById("gacha-machine");
-      if (reduceMotion()) { openProduct(pick.id); return; }
-      gachaSpinning = true;
-      machine.classList.add("is-spinning");
-      setTimeout(() => {
-        machine.classList.remove("is-spinning");
-        gachaSpinning = false;
-        openProduct(pick.id);
-      }, 1300);
-    }
+    function spinGacha() { if (typeof sakeGacha !== "undefined") sakeGacha.spin(); }
 
     function showShindanStep(step) {
       SHINDAN_STEPS.forEach(s => {
@@ -2109,7 +2063,10 @@
       }
       document.querySelectorAll(".q-count").forEach(el => el.textContent = QUESTIONS.length);
       setTab("menu");
+      // URLに ?gacha を付けると、酒ガチャの画面から始まる（例：index.html?gacha）
+      if (/[?&]gacha\b/.test(location.search)) setTab("shindan");
     })();
   </script>
+  <script src="sake-gacha.js"></script>
 </body>
 </html>

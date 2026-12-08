@@ -1089,26 +1089,81 @@
     .tf-band-gacha { min-height: 96px; padding: 10px 16px; }
     .tf-band-gacha .tf-band-logo { width: 62px; }
     .tf-band-gacha .tf-band-text p { font-size: 18px; }
+
+    /* ===== オープニング：緞帳 ===== */
+    .opening.dc { background: transparent; }
+    .dc-curtain {
+      position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 1; overflow: hidden; transform-origin: 50% 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0%, rgba(255,255,255,.07) 3.2%, rgba(0,0,0,.04) 5.6%, rgba(0,0,0,.34) 8.5%),
+        radial-gradient(120% 70% at 50% 30%, rgba(80,110,190,.35), transparent 60%),
+        linear-gradient(180deg, #25345f, #1b2748 55%, #111a33);
+      box-shadow: 0 24px 40px rgba(0,0,0,.5);
+    }
+    .dc-sheen { /* ビロードの上を流れる光 */
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,235,190,.16) 45%, rgba(255,235,190,.04) 55%, transparent 70%);
+    }
+    .dc-text { position: absolute; top: 27vh; }
+    .dc-l { left: 17%; } .dc-r { right: 17%; }
+    .dc .noren-crest.noren-logo { bottom: 17vh; z-index: 2; }
+    .dc-trim { /* 裾の金の縁取り */
+      position: absolute; left: 0; right: 0; bottom: 30px; height: 14px;
+      background:
+        repeating-linear-gradient(90deg, rgba(120,80,30,.35) 0 2px, transparent 2px 12px),
+        linear-gradient(180deg, #f3dc9e, #c9a253 45%, #8a5f33);
+      box-shadow: 0 -1px 0 rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.4);
+    }
+    .dc-fringe { /* 金のふさ */
+      position: absolute; left: 0; right: 0; bottom: 0; height: 30px;
+      background: repeating-linear-gradient(90deg, #e6c67c 0 2px, #a67c3f 2px 3px, transparent 3px 5px);
+      -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent);
+    }
+    .dc-valance { /* 上の飾り幕 */
+      position: absolute; left: 0; right: 0; top: 0; height: 46px; z-index: 3;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 1px, transparent 1px 22px),
+        linear-gradient(180deg, #2a3a66, #1a2545);
+      border-bottom: 4px solid #c9a253; box-shadow: 0 3px 0 #8a5f33, 0 8px 14px rgba(0,0,0,.45);
+    }
+    .dc-valance::after { /* 金の房飾り（つり下がりの粒） */
+      content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 10px;
+      background: radial-gradient(circle at 50% 30%, #f3dc9e 0 3px, #b98a55 3.5px 4px, transparent 4.5px) 0 0 / 22px 10px repeat-x;
+    }
+    .dc .opening-chochin { top: calc(4vh + 46px); }
+    .dc .opening-chochin::before { top: -4vh; height: 4vh; }
+
+    /* ヘッダー：両側に提灯、題名はまん中 */
+    .head-row { padding: 2px 4px; }
+    .head-row .mini-chochin { width: 30px; height: 52px; }
+    .head-row .mini-chochin.is-right img { animation-delay: -1.6s; }
   </style>
 </head>
 <body class="font-sans text-ink antialiased">
   <!-- オープニング（約2秒）：えんじの暖簾が下りてきて、真ん中から左右に開く。タップで飛ばせる -->
-  <div id="opening" class="opening" onclick="endOpening()" aria-hidden="true">
-    <div class="noren noren-l"><span class="noren-text">今夜の</span></div>
-    <div class="noren noren-r"><span class="noren-text">お品書き</span></div>
-    <div class="opening-photo"></div>
-    <div class="opening-chochin"><img src="image/tarafuku-chochin-cut.webp" alt=""></div>
-    <div class="noren-crest noren-logo"><img src="image/tarafuku-logo.webp" alt="たら福"></div>
-    <div class="noren-rod"></div>
+  <!-- オープニング：藍の緞帳（どんちょう）が上がると、そのままお品書き -->
+  <div id="opening" class="opening dc" onclick="endOpening()" aria-hidden="true">
+    <div class="dc-curtain">
+      <div class="dc-sheen"></div>
+      <div class="opening-chochin"><img src="image/tarafuku-chochin-cut.webp" alt=""></div>
+      <span class="noren-text dc-text dc-l">今夜の</span>
+      <span class="noren-text dc-text dc-r">お品書き</span>
+      <div class="noren-crest noren-logo"><img src="image/tarafuku-logo.webp" alt="たら福"></div>
+      <div class="dc-trim"></div>
+      <div class="dc-fringe"></div>
+    </div>
+    <div class="dc-valance"></div>
   </div>
   <div class="app-frame mx-auto min-h-screen relative pb-28">
 
     <!-- ヘッダー（上に貼り付く）：タイトル・日本酒／ワイン・絞り込み -->
     <header id="app-head" class="hero px-4 pt-3">
       <div id="season-fx" class="absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-      <div class="relative flex items-center justify-between">
-        <h1 class="flex items-center gap-2.5"><span class="mini-chochin" aria-hidden="true"><img src="image/tarafuku-chochin-cut.webp" alt=""></span><span id="menu-title" class="leading-tight"></span></h1>
-        <span id="season-label" class="season-label"></span>
+      <div class="relative flex items-center justify-between head-row">
+        <span class="mini-chochin" aria-hidden="true"><img src="image/tarafuku-chochin-cut.webp" alt=""></span>
+        <h1 class="flex-1 text-center"><span id="menu-title" class="leading-tight"></span></h1>
+        <span class="mini-chochin is-right" aria-hidden="true"><img src="image/tarafuku-chochin-cut.webp" alt=""></span>
+        <span id="season-label" class="season-label hidden"></span>
       </div>
       <div id="head-menu" class="relative">
         <nav id="category-tabs" class="cat-seg" role="tablist"></nav>
@@ -2354,54 +2409,47 @@
       const op = document.getElementById("opening");
       if (!op) return;
       if (reduceMotion()) { op.remove(); return; }
-      const L = op.querySelector(".noren-l"), R = op.querySelector(".noren-r"), crest = op.querySelector(".noren-crest"), rod = op.querySelector(".noren-rod");
+      const C = op.querySelector(".dc-curtain"), V = op.querySelector(".dc-valance"), sheen = op.querySelector(".dc-sheen");
+      const crest = op.querySelector(".noren-crest");
       const lamp = op.querySelector(".opening-chochin"), lampImg = lamp && lamp.querySelector("img");
-      const texts = op.querySelectorAll(".noren-text");
+      const texts = op.querySelectorAll(".dc-text");
       const A = (el, kf, opt) => el && openingAnims.push(el.animate(kf, Object.assign({ fill: "backwards" }, opt)));
-      // 全体で約3.6秒。「下りる → 灯る → 文字 → ロゴがドン → ひと呼吸 → 一気に開く」
-      // ① 0〜0.85秒：横木と暖簾が下りて、ふわっと弾む
-      A(rod, [{ transform: "translateY(-24px)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
-      [L, R].forEach((el, i) => A(el, [
-        { transform: "translateY(-105%)" },
-        { transform: `translateY(3%) rotate(${i ? -1.6 : 1.6}deg)`, offset: .62 },
-        { transform: `translateY(-1%) rotate(${i ? .7 : -.7}deg)`, offset: .82 },
-        { transform: "none" }
-      ], { duration: 750, delay: 100, easing: "cubic-bezier(.3,.8,.3,1)" }));
-      // ② 0.3〜1.4秒：提灯が吊り下がって、ぽっと灯る
-      A(lamp, [{ transform: "translateY(-160%)" }, { transform: "translateY(6%) rotate(4deg)", offset: .7 }, { transform: "none" }],
-        { duration: 700, delay: 300, easing: "cubic-bezier(.3,.9,.4,1)" });
+      // 全体で約3.9秒。「照明が入る → 提灯が灯る → 文字 → ロゴ → 緞帳がゆっくり上がる → お品書き」
+      // ① 0〜0.9秒：暗い舞台に、照明がすっと入る
+      A(C, [{ filter: "brightness(.25)" }, { filter: "brightness(1)" }], { duration: 900, easing: "ease-out" });
+      A(sheen, [{ opacity: 0, transform: "translateX(-60%)" }, { opacity: 1, offset: .3 }, { opacity: 0, transform: "translateX(60%)" }],
+        { duration: 1600, delay: 300, easing: "ease-in-out" });
+      // ② 0.3〜1.4秒：提灯が下りて、ぽっと灯る
+      A(lamp, [{ transform: "translateY(-180%)" }, { transform: "translateY(5%) rotate(3deg)", offset: .7 }, { transform: "none" }],
+        { duration: 750, delay: 300, easing: "cubic-bezier(.3,.9,.4,1)" });
       A(lampImg, [
         { filter: "brightness(.3) drop-shadow(0 0 0 rgba(255,200,120,0)) drop-shadow(0 0 0 rgba(255,170,80,0))" },
         { filter: "brightness(.3) drop-shadow(0 0 0 rgba(255,200,120,0)) drop-shadow(0 0 0 rgba(255,170,80,0))", offset: .35 },
         { filter: "brightness(1.5) drop-shadow(0 0 34px rgba(255,200,120,1)) drop-shadow(0 0 70px rgba(255,170,80,.8))", offset: .7 },
         { filter: "brightness(1) drop-shadow(0 0 18px rgba(255,200,120,.8)) drop-shadow(0 0 40px rgba(255,170,80,.45))" }
       ], { duration: 1100, delay: 300, easing: "ease-out" });
-      // ③ 1.3秒・1.65秒：「今夜の」「お品書き」が筆で書いたように、ひとつずつ
+      // ③ 1.25秒・1.6秒：「今夜の」「お品書き」がにじむように
       texts.forEach((t, i) => A(t, [
-        { opacity: 0, transform: "translateY(20px) scale(1.18)", filter: "blur(6px)" },
+        { opacity: 0, transform: "translateY(16px)", filter: "blur(8px)" },
         { opacity: 1, transform: "none", filter: "blur(0)" }
-      ], { duration: 520, delay: 1300 + i * 350, easing: "cubic-bezier(.2,.9,.3,1)" }));
-      // ④ 2.05秒：ロゴがドンと押され、暖簾が揺れる
+      ], { duration: 700, delay: 1250 + i * 350, easing: "cubic-bezier(.2,.8,.3,1)" }));
+      // ④ 2.0秒：ロゴが金の光とともに浮かぶ
       A(crest, [
-        { opacity: 0, transform: "scale(2.8) rotate(-16deg)" },
-        { opacity: 1, transform: "scale(.86) rotate(-3deg)", offset: .55 },
-        { opacity: 1, transform: "scale(1.06) rotate(1deg)", offset: .8 },
-        { opacity: 1, transform: "scale(1) rotate(0)" }
-      ], { duration: 460, delay: 2050, easing: "cubic-bezier(.3,1.4,.5,1)" });
-      [L, R].forEach((el, i) => A(el, [
-        { transform: "none" }, { transform: `translateX(${i ? 5 : -5}px)` }, { transform: `translateX(${i ? -3 : 3}px)` }, { transform: "none" }
-      ], { duration: 260, delay: 2320, easing: "ease-out", fill: "none" }));
-      // ⑤ 2.95〜3.55秒：ひと呼吸おいて、暖簾が一気に左右へ（お店の写真が見える）
-      A(crest, [{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], { duration: 220, delay: 2900, fill: "forwards" });
-      A(lamp, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-40%)" }], { duration: 380, delay: 2950, easing: "ease-in", fill: "forwards" });
-      [L, R].forEach((el, i) => A(el, [
+        { opacity: 0, transform: "scale(1.5)", filter: "blur(6px) drop-shadow(0 0 0 rgba(243,220,158,0))" },
+        { opacity: 1, transform: "scale(.97)", filter: "blur(0) drop-shadow(0 0 26px rgba(243,220,158,.9))", offset: .6 },
+        { opacity: 1, transform: "scale(1)", filter: "blur(0) drop-shadow(0 6px 14px rgba(0,0,0,.45))" }
+      ], { duration: 800, delay: 2000, easing: "cubic-bezier(.2,.8,.3,1)" });
+      // ⑤ 2.9〜3.95秒：ひと呼吸おいて、緞帳がゆっくり上がる（下にはそのままお品書き）
+      A(C, [
         { transform: "none" },
-        { transform: `translateX(${i ? 110 : -110}%) skewX(${i ? -8 : 8}deg) rotate(${i ? 5 : -5}deg)` }
-      ], { duration: 600, delay: 2950, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" }));
-      const bg = op.animate([{ backgroundColor: "rgba(16,20,36,1)" }, { backgroundColor: "rgba(16,20,36,0)" }], { duration: 500, delay: 3050, fill: "forwards" });
-      openingAnims.push(bg);
-      A(rod, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-16px)" }], { duration: 300, delay: 3300, fill: "forwards" });
-      bg.finished.then(() => setTimeout(endOpening, 120)).catch(() => {});
+        { transform: "translateY(1.2%)", offset: .12 },
+        { transform: "translateY(-55%) scaleY(.97)", offset: .6 },
+        { transform: "translateY(-112%) scaleY(.93)" }
+      ], { duration: 1050, delay: 2900, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards" });
+      const last = V.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-110%)", opacity: 1 }],
+        { duration: 450, delay: 3650, easing: "ease-in", fill: "forwards" });
+      openingAnims.push(last);
+      last.finished.then(() => setTimeout(endOpening, 60)).catch(() => {});
     }
     // タップで飛ばす／終わったら外す
     function endOpening() {

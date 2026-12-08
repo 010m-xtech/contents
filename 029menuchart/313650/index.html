@@ -1350,8 +1350,8 @@
       "ワイン": [
         { group: "color", label: "色", options: [ALL,
           { key: "red",   label: "赤", test: d => d.color === "red" },
-          { key: "white", label: "白", test: d => d.color === "white" }] },
-        BODY_FILTER
+          { key: "white", label: "白", test: d => d.color === "white" }] }
+        // 軽め・重めの絞り込みは出さない
       ]
     };
     const filtersFor = c => FILTERS_BY_CATEGORY[c] || [SWEET_FILTER, BODY_FILTER];

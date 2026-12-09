@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>もじゃまる 今日の1皿スロット</title>
+<title>もじゃまる 今日の一皿スロット</title>
 <script>
 /* ================================================================
    ★ 文字・写真は同じフォルダの menu.json で管理しています ★
@@ -997,6 +997,30 @@ html,body{position:fixed; inset:0; width:100%; height:100%; overflow:hidden; ove
 #s-play .topbar{position:absolute; top:8px; left:0; right:0; z-index:6; margin:0 !important; pointer-events:none}
 #s-play .topbar > *{pointer-events:auto}
 #s-play .topbar button,#s-play #p-book{background:rgba(0,0,0,.55) !important; border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:5px 11px !important; font-size:11px !important; color:#fff !important; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+
+/* ===== アンケート ===== */
+#survey{position:fixed; inset:var(--fTop) var(--fS) var(--fB); z-index:60; display:none; place-items:center; padding:14px;
+  background:radial-gradient(ellipse at 50% 30%, rgba(60,40,10,.95), rgba(5,4,6,.97))}
+#survey.show{display:grid; animation:fade .3s ease}
+.sv-card{width:min(360px,100%); background:linear-gradient(180deg,#221b14,#0f0b08); border-radius:18px; padding:18px 16px 16px;
+  box-shadow:0 0 0 2px rgba(255,211,77,.6), 0 12px 30px rgba(0,0,0,.6); text-align:center; color:#f6f1ea}
+.sv-badge{display:inline-block; font-family:Oswald,sans-serif; font-weight:700; letter-spacing:.3em; font-size:11px; color:#1a1208; background:#ffd34d; border-radius:99px; padding:2px 12px}
+.sv-title{font-size:21px; font-weight:900; line-height:1.35; margin:8px 0 2px; color:#fff; text-shadow:0 0 12px rgba(255,190,60,.45)}
+.sv-lead{font-size:11.5px; color:#cbbfa6; margin-bottom:10px}
+.sv-q{font-size:13px; font-weight:900; color:#ffd34d; text-align:left; margin:10px 2px 6px}
+.sv-q span{font-size:11px; color:#a49c93; font-weight:700; margin-left:4px}
+.sv-opts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.sv-opts button{padding:11px 6px; border-radius:12px; font-size:15px; font-weight:900; color:#f6f1ea; background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.22); cursor:pointer; transition:transform .1s}
+.sv-opts button.on{background:linear-gradient(180deg,#ffd76a,#f0a417); color:#2b1203; border-color:#ffe9a8; box-shadow:0 0 14px rgba(255,190,60,.55)}
+.sv-opts button:active{transform:scale(.97)}
+#sv-comment{width:100%; box-sizing:border-box; border-radius:12px; border:1.5px solid rgba(255,255,255,.22); background:rgba(255,255,255,.95); color:#2a211b;
+  font:500 14px/1.5 "Noto Sans JP",sans-serif; padding:9px 10px; resize:none;
+  -webkit-user-select:text; user-select:text; touch-action:auto}
+#sv-comment::placeholder{color:#8a7f74; font-size:12px}
+.sv-go{margin-top:14px; width:100%; padding:13px; border-radius:12px; border:0; font-size:16px; font-weight:900; color:#2b1203; cursor:pointer;
+  background:linear-gradient(180deg,#ffd76a,#f0a417); box-shadow:0 4px 0 #a8740d}
+.sv-go:disabled{background:#4a4038; color:#8a7f74; box-shadow:none}
 </style>
 </head>
 <body data-m="monja">
@@ -1097,6 +1121,27 @@ html,body{position:fixed; inset:0; width:100%; height:100%; overflow:hidden; ove
 </section>
 
 <!-- リーチ演出 -->
+<!-- ひと勝負の前のアンケート（1台につき1回） -->
+<div id="survey" aria-hidden="true">
+  <div class="sv-card">
+    <div class="sv-badge">QUESTION</div>
+    <h2 class="sv-title" id="sv-title">ひと勝負の前に<br>聞かせてください</h2>
+    <p class="sv-lead" id="sv-lead">かんたんな質問です（最初の1回だけ）</p>
+    <div class="sv-q">性別</div>
+    <div class="sv-opts" data-k="gender">
+      <button type="button" data-v="男性">男性</button>
+      <button type="button" data-v="女性">女性</button>
+    </div>
+    <div class="sv-q">年代</div>
+    <div class="sv-opts" data-k="age">
+      <button type="button" data-v="35歳未満">35歳未満</button>
+      <button type="button" data-v="35歳以上">35歳以上</button>
+    </div>
+    <div class="sv-q">お店にひとこと<span>（任意）</span></div>
+    <textarea id="sv-comment" maxlength="200" rows="3" placeholder="お店やメニューのご感想など、よろしければお聞かせください。今後の参考にさせていただきます。"></textarea>
+    <button type="button" class="sv-go" id="sv-go" disabled>回答してスロットへ ›</button>
+  </div>
+</div>
 <div id="cardStage">
   <div class="slotbar"><span class="sb-lamp"></span><span class="sb-slit"></span><span class="sb-label">CARD OUT</span></div>
   <div class="cardClip"><div class="tcard" id="tcard"></div></div>
@@ -1339,7 +1384,7 @@ let ITEMS, RARES, RARE, DECOR, PHOTO, MACHINES, CARD_INFO;
 const isPhoto = id => !!(ITEMS[id] && id!=="truck");   // 料理写真は枠いっぱい、ロゴ・トラック・7は余白つき
 const REEL_PHOTOS = k => DAI[k].reelPhotos || 3;
 function applyData(J){
-  IMG = J.imageFolder || "image/"; STYLEBOOK_URL = J.stylebookUrl; GAS_URL = J.gasUrl || "";
+  IMG = J.imageFolder || "image/"; STYLEBOOK_URL = J.stylebookUrl; GAS_URL = J.gasUrl || ""; SURVEY = J.survey || {};
   LOGO = J.logo; SEVEN = J.seven; DISHES = J.dishes; TRUCK = J.truck; DAI = J.machines;
   ITEMS = Object.fromEntries(Object.entries(DISHES).map(([k,v])=>[k,
     {img:IMG+v.photo, card:IMG+v.photo, n:v.name, cat:v.cat, price:v.price, d:v.desc, f:v.pair}]));
@@ -1496,10 +1541,10 @@ function fitScreen(){
 addEventListener("resize", fitScreen);
 document.documentElement.classList.add("lockplay");
 // 遊ぶ画面では、スクロールや引っぱりで画面が動かないようにする
-document.addEventListener("touchmove", e=>{ if(document.documentElement.classList.contains("lockplay")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e=>{ if(document.documentElement.classList.contains("lockplay") && !e.target.closest("textarea")) e.preventDefault(); }, {passive:false});
 ["gesturestart","gesturechange","dblclick"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
 let lastTouchEnd = 0;
-document.addEventListener("touchend", e=>{ const n = Date.now(); if(n - lastTouchEnd < 300 && !e.target.closest("a")) e.preventDefault(); lastTouchEnd = n; }, {passive:false});
+document.addEventListener("touchend", e=>{ const n = Date.now(); if(n - lastTouchEnd < 300 && !e.target.closest("a, textarea, input, button")) e.preventDefault(); lastTouchEnd = n; }, {passive:false});
 
 function decide(){
   const M = MACHINES[ans.m];
@@ -2507,6 +2552,51 @@ function sendLog(eventType, target){
     body:JSON.stringify({eventType, target, userInfo:navigator.userAgent})}).catch(()=>{}); }catch(e){}
 }
 
+
+/* ===== ひと勝負の前のアンケート（この端末で1回だけ） ===== */
+let SURVEY = {};
+function deviceId(){
+  let id = localStorage.getItem("device_id");
+  if(!id){ id = "dev_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)); localStorage.setItem("device_id", id); }
+  return id;
+}
+function surveyKey(){ return SURVEY.storageKey || "mojyamaru_survey_684370"; }
+function surveyDone(){ try{ return !!localStorage.getItem(surveyKey()); }catch(e){ return false; } }
+function sendSurvey(payload){
+  if(!GAS_URL || GAS_URL.includes("あなたの取得したURL")) return Promise.resolve();
+  try{ return fetch(GAS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)}).catch(()=>{}); }
+  catch(e){ return Promise.resolve(); }
+}
+function showSurvey(){
+  return new Promise(resolve=>{
+    if(SURVEY.enabled === false || surveyDone()){ resolve(); return; }
+    const box = $("#survey"), go = $("#sv-go"), ansS = {};
+    if(SURVEY.title) $("#sv-title").innerHTML = SURVEY.title;
+    if(SURVEY.lead) $("#sv-lead").textContent = SURVEY.lead;
+    if(SURVEY.commentPlaceholder) $("#sv-comment").placeholder = SURVEY.commentPlaceholder;
+    box.querySelectorAll(".sv-opts").forEach(g=>{
+      g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        g.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+        ansS[g.dataset.k] = b.dataset.v; sfx.tick && sfx.tick(900,.05);
+        go.disabled = !(ansS.gender && ansS.age);
+      });
+    });
+    go.onclick = ()=>{
+      if(!(ansS.gender && ansS.age)) return;
+      go.disabled = true;
+      const ts = new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"});
+      sendSurvey({type:"user", timestamp:ts, shop_id:SURVEY.shopId || "684370", device_id:deviceId(),
+        gender:ansS.gender, age:ansS.age, comment:$("#sv-comment").value.trim(), content_name:"menuslot_684370"});
+      try{ localStorage.setItem(surveyKey(), ts); }catch(e){}
+      $("#sv-comment").blur();
+      box.classList.remove("show"); box.setAttribute("aria-hidden","true");
+      resolve();
+    };
+    box.classList.add("show"); box.setAttribute("aria-hidden","false");
+    sendLog("survey_view","menuslot_684370");
+  });
+}
+
 /* 起動（menu.json を読んでから始める） */
 buildSprite();
 loadData().then(()=>{
@@ -2514,6 +2604,7 @@ loadData().then(()=>{
   renderQ();
   requestAnimationFrame(loop);
   sendLog("login","menuslot_684370");
+  return showSurvey();   // 初めての人だけ、台を選ぶ前にアンケート
 }).catch(err=>{
   console.error(err);
   $("#qbody").innerHTML = '<p style="padding:24px;text-align:center;line-height:1.8">メニューを読みこめませんでした。<br>menu.json の書き方（カンマ・" " など）を確認してください。</p>';

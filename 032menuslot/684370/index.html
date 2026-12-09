@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>もじゃまる 今日の一皿スロット</title>
+<!-- 記録（スプレッドシートへ一括）：共通の部品 kiroku.js を読みこむ -->
+<script src="../../kiroku.js"></script>
+<script>if(!window.記録) document.write('<script src="https://s-azuma1201.github.io/contents/kiroku.js"><\/script>');</script>
+<script>
+/* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+const 版 = "2026-12-09";
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function(){ const f=()=>{}; f.はじめる=f; f.店舗="684370";
+  f.リンク=(u)=>u; f.移動=u=>location.href=u; return f; })();
+</script>
 <script>
 /* ================================================================
    ★ 文字・写真は同じフォルダの menu.json で管理しています ★
@@ -1454,6 +1464,7 @@ function renderQ1(){
     cabs.forEach(x=>x.classList.toggle("dim", x!==c));
     c.classList.add("chosen");
     sfx.lever(); setTimeout(()=>sfx.fanfare(false),150); buzz([30,40,60]); burst(c);
+    記録("台を選んだ", DAI[c.dataset.v].name);
     setTimeout(()=>{ ans.m = c.dataset.v; decide(); }, 950);
   });
 }
@@ -1524,8 +1535,10 @@ function renderQ(){
   });
   const p=$("#qprev"); if(p) p.onclick=()=>{ qi--; renderQ(); };
 }
+const 画面名 = {"s-q":"台を選ぶ", "s-decide":"台が決まった", "s-play":"スロット"};
 function show(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id));
+  if(画面名[id]) 記録.画面 = 画面名[id];
   document.documentElement.classList.toggle("lockplay", true);
   window.scrollTo(0,0);
   fitScreen();
@@ -1560,8 +1573,8 @@ function decide(){
   show("s-decide"); setTimeout(fitScreen, 50);
   sfx.fanfare(false);
 }
-$("#d-go").onclick = ()=>{ setupMachine(); show("s-play"); fitPlay(); const c=$("#cab"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter"); sfx.ctx(); };
-$("#d-redo").onclick = $("#p-redo").onclick = ()=>{ if(busy()) return; qi=0; renderQ(); show("s-q"); };
+$("#d-go").onclick = ()=>{ 記録("はじめた", MACHINES[ans.m].name); setupMachine(); show("s-play"); fitPlay(); const c=$("#cab"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter"); sfx.ctx(); };
+$("#d-redo").onclick = $("#p-redo").onclick = ()=>{ if(busy()) return; 記録("台を選びなおした"); qi=0; renderQ(); show("s-q"); };
 
 /* =================================================================
    スロット本体
@@ -1824,6 +1837,7 @@ $("#start").addEventListener("pointerdown", ()=>{
   clearWin();
   outcome = decideOutcome();
   plays++; $("#count").textContent = plays;
+  記録("回した", MACHINES[ans.m].name, { 回数: plays });
   reels.forEach(r=>{ r.state="spin"; r.v=0; });
   setLCD("STOPボタンで止めよう");
   runYokoku(outcome.yokoku);
@@ -1965,6 +1979,7 @@ async function onStopped(i){
 }
 
 function lose(wasReach){
+  記録("結果", wasReach ? "おしい（リーチはずれ）" : "はずれ", { 台: MACHINES[ans.m].name, 回数: plays });
   uiLock = true; setButtons(); setTimeout(()=>{ uiLock = false; setButtons(); }, 1300);
   sfx.miss(); buzz(wasReach ? [80,60,80] : 40);
   const t = $("#losetoast");
@@ -1975,6 +1990,9 @@ function lose(wasReach){
 }
 function win(id){
   const rare = id===RARE.id;
+  記録("結果", rare ? RARE.n : (ITEMS[id] ? ITEMS[id].n : id),
+    { 台: MACHINES[ans.m].name, 当たり: rare ? "7（看板メニュー）" : "料理", 回数: plays });
+  記録.画面 = "カード：" + (rare ? RARE.n : (ITEMS[id] ? ITEMS[id].n : id));
   uiLock = true; setButtons();
   if(rare){ wins++; $("#wins").textContent = wins; }
   $("#cab").classList.add("win");
@@ -2144,9 +2162,13 @@ function showResult(id, rare){
 }
 $("#ov").addEventListener("click", e=>{ if(e.target.id==="ov") $("#ov").classList.remove("show"); });
 
-$("#c-again").onclick = ()=>{ closeCard(); setLCD("PRESS START"); };
-$("#c-redo").onclick = ()=>{ closeCard(); clearWin(); qi=0; renderQ(); show("s-q"); };
-$("#c-detail").addEventListener("click", ()=>{ try{ sendLog && sendLog("to_stylebook", $("#c-detail").href); }catch(e){} });
+$("#c-again").onclick = ()=>{ 記録("もう一回まわす"); 記録.画面 = "スロット"; closeCard(); setLCD("PRESS START"); };
+$("#c-redo").onclick = ()=>{ 記録("台を選びなおした"); closeCard(); clearWin(); qi=0; renderQ(); show("s-q"); };
+// Stylebookへ移るとき（記録の訪問ID・端末IDを引きつぐ）
+$("#c-detail").addEventListener("click", e=>{ e.preventDefault(); const nm = $("#tcard .tc-name")?.textContent || "";
+  記録("こだわりを読む", nm); 記録.移動(記録.リンク($("#c-detail").getAttribute("href"), { from:"menuslot" })); });
+$("#c-book").addEventListener("click", e=>{ e.preventDefault(); 記録("Stylebookに戻った", "カードから"); 記録.移動(記録.リンク(STYLEBOOK_URL, { from:"menuslot" })); });
+$("#p-book").addEventListener("click", e=>{ e.preventDefault(); 記録("Stylebookに戻った", "スロット画面から"); 記録.移動(記録.リンク(STYLEBOOK_URL, { from:"menuslot" })); });
 
 /* ===== 絵柄表 ===== */
 if($("#p-pay")) $("#p-pay").onclick = ()=>{
@@ -2585,6 +2607,8 @@ function showSurvey(){
       if(!(ansS.gender && ansS.age)) return;
       go.disabled = true;
       const ts = new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"});
+      記録("アンケート", "回答", { 性別: ansS.gender, 年齢: ansS.age, ひとこと: $("#sv-comment").value.trim() });
+      if ($("#sv-comment").value.trim()) 記録("ひとこと", $("#sv-comment").value.trim(), { 性別: ansS.gender, 年齢: ansS.age });
       sendSurvey({type:"user", timestamp:ts, shop_id:SURVEY.shopId || "684370", device_id:deviceId(),
         gender:ansS.gender, age:ansS.age, comment:$("#sv-comment").value.trim(), content_name:"menuslot_684370"});
       try{ localStorage.setItem(surveyKey(), ts); }catch(e){}
@@ -2594,6 +2618,7 @@ function showSurvey(){
     };
     box.classList.add("show"); box.setAttribute("aria-hidden","false");
     sendLog("survey_view","menuslot_684370");
+    記録("アンケートを見た"); 記録.画面 = "アンケート";
   });
 }
 
@@ -2604,6 +2629,11 @@ loadData().then(()=>{
   renderQ();
   requestAnimationFrame(loop);
   sendLog("login","menuslot_684370");
+  const from = new URLSearchParams(location.search).get("from");
+  // 記録はStylebookと同じシートに入る（コンテンツ名 stylebook）
+  記録.はじめる({ コンテンツ:"stylebook", 版, 来た道: from === "stylebook" ? "Stylebookから" : undefined,
+    開いたの名前: from === "stylebook" ? "スロットを開いた" : "開いた", 内容: from === "stylebook" ? "" : "スロットに直接" });
+  記録.画面 = "台を選ぶ";
   return showSurvey();   // 初めての人だけ、台を選ぶ前にアンケート
 }).catch(err=>{
   console.error(err);

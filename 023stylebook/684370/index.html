@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>もじゃまる Stylebook - 安城のもんじゃ・鉄板焼・お好み焼き</title>
+  <!-- 記録（スプレッドシートへ一括）：共通の部品 kiroku.js を読みこむ -->
+  <script src="../../kiroku.js"></script>
+  <script>if(!window.記録) document.write('<script src="https://s-azuma1201.github.io/contents/kiroku.js"><\/script>');</script>
+  <script>
+  /* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+  const 版 = "2026-12-09";
+  window.記録 = window.記録 || (function(){ const f=()=>{}; f.はじめる=f; f.店舗="684370";
+    f.リンク=(u)=>u; f.移動=u=>location.href=u; return f; })();
+  </script>
   <script>
   /* ================================================================
      ★ 文字・写真は同じフォルダの menu.json で管理しています ★
@@ -434,10 +443,12 @@
           if (this.hasMoved) return;
           if (this.data.kind) {
             sendLog("bubble_click", this.data.id);
+            記録("〇をさわった", this.data.kind === "slot" ? "スロット" : "？");
             goSlot(e, "bubble_" + this.data.id);
             return;
           }
           sendLog("bubble_click", this.data.id);
+          記録("〇をさわった", nameOf(this.data.id));
           openModal(this.data.id);
         };
 
@@ -574,6 +585,7 @@
             </div>`;
           card.addEventListener("click", () => {
             sendLog("menu_click", item.id);
+            記録("一覧からさわった", item.title);
             openModal(item.id);
           });
           grid.appendChild(card);
@@ -585,9 +597,13 @@
     // ==========================================
     // 詳細モーダル
     // ==========================================
+    function nameOf(id) { const m = menuData.find(x => x.id === id); return m ? m.title : id; }
+    let 開いた時刻 = 0, 開いた料理 = "";
     function openModal(id) {
       const item = menuData.find(m => m.id === id);
       if (!item) return;
+      開いた時刻 = Date.now(); 開いた料理 = item.title;
+      記録.画面 = "詳細：" + item.title;
 
       const badge = document.getElementById("modalBadge");
       badge.textContent = item.badge;
@@ -612,6 +628,10 @@
     function closeModal() {
       const modal = document.getElementById("detailModal");
       if (modal) {
+        if (開いた料理 && !modal.classList.contains("hidden")) {
+          記録("詳細を閉じた", 開いた料理, { 見た秒: Math.round((Date.now() - 開いた時刻) / 1000) });
+          開いた料理 = ""; 記録.画面 = "トップ";
+        }
         modal.classList.add("hidden");
         document.body.style.overflow = "";
       }
@@ -635,7 +655,9 @@
     function goSlot(event, from) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       sendLog("slot_click", from);
-      window.location.href = SLOT_URL;
+      const どこ = { modal: "詳細から：" + (開いた料理 || ""), bubble_slot_q: "？の〇", bubble_slot_s: "スロットの〇" }[from] || from;
+      記録("スロットへ", どこ);
+      記録.移動(記録.リンク(SLOT_URL, { from: "stylebook" }));
     }
 
     // 編集エリアの SHOP をページに反映
@@ -684,16 +706,27 @@
         return;
       }
       sendLog("login", "index_page");
+      const qs = new URLSearchParams(location.search);
+      const 戻り = qs.get("from") === "menuslot";
+      記録.はじめる({ コンテンツ: "stylebook", 版, 来た道: 戻り ? "スロットから" : undefined, 開いたの名前: 戻り ? "スロットから戻った" : "開いた" });
+      記録.画面 = "トップ";
       applyShop();
       initHotspots();
       initFloatingBubbles();
       renderMenuCards();
+      // 一覧（下のメニュー）までスクロールして見たか：1回だけ
+      const list = document.getElementById("menuCardsList");
+      if (list && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { 記録("一覧を見た"); io.disconnect(); } }, { threshold: 0.25 });
+        io.observe(list);
+      }
 
       // メニュースロットから「Stylebookで見る」で来たとき：?item=ID の詳細を開く
       const params = new URLSearchParams(window.location.search);
       const itemId = params.get("item");
       if (itemId && menuData.some(m => m.id === itemId)) {
         sendLog("from_slot", itemId);
+        記録("スロットから料理を見た", nameOf(itemId));
         openModal(itemId);
       }
     });

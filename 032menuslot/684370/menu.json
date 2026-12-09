@@ -5,11 +5,20 @@
     "文字は \" \" の中を書きかえる。最後の項目のあとに , を付けないこと",
     "料理を増やす：dishes に1つコピーして足し、その id を machines の dishes に書く",
     "id を Stylebook と同じにすると『こだわりを読む』でその料理が開きます",
-    "price は『1,210円』のように書く（（税込）は自動で付きます）"
+    "price は『1,210円』のように書く（（税込）は自動で付きます）",
+    "survey：スロットの前のアンケート（enabled を false にすると出しません。1台につき1回だけ出ます）"
   ],
   "imageFolder": "image/",
   "stylebookUrl": "../../023stylebook/684370/",
   "gasUrl": "あなたの取得したURL",
+  "survey": {
+    "enabled": true,
+    "shopId": "684370",
+    "storageKey": "mojyamaru_survey_684370",
+    "title": "ひと勝負の前に<br>聞かせてください",
+    "lead": "かんたんな質問です（最初の1回だけ）",
+    "commentPlaceholder": "お店やメニューのご感想など、よろしければお聞かせください。今後の参考にさせていただきます。"
+  },
   "logo": "logo.png",
   "seven": "seven.svg",
   "dishes": {

@@ -977,6 +977,9 @@ img, svg { max-width: 100%; }
     E: '国宝級には、\nとっておきの\n{M}を。'
   };
 
+  /* 用法・用量: メニューごとの指定 → お店全体の指定 → ここの標準文 の順に使います */
+  var DEFAULT_USAGE = ['ゆっくり味わって服用', '1回1品（おかわり可）'];
+
   function fail(msg) {
     var box = document.createElement('div');
     box.setAttribute('role', 'alert');
@@ -1004,7 +1007,8 @@ img, svg { max-width: 100%; }
       var arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
       shop.menus[g] = arr.filter(function (x) { return x && x.name; }).map(function (x) {
         var note = x.note ? lines(x.note) : AUTO[g].replace('{M}', x.name);
-        return { name: x.name, note: note, price: x.price || '', photo: x.photo ? base + x.photo : '' };
+        var u = [0, 1].map(function (k) { return (x.usage || [])[k] || (c.usage || [])[k] || DEFAULT_USAGE[k]; });
+        return { name: x.name, note: note, usage: u, price: x.price || '', photo: x.photo ? base + x.photo : '' };
       });
     });
     return shop;
@@ -1490,8 +1494,6 @@ img, svg { max-width: 100%; }
   $('clinicName').textContent = CLINIC;
   if ($('formClinic')) $('formClinic').textContent = CLINIC;
   if ($('gBrand')) $('gBrand').textContent = SHOP.brand || '';
-  if ($('shopRxUse1')) $('shopRxUse1').textContent = (SHOP.usage || [])[0] || '';
-  if ($('shopRxUse2')) $('shopRxUse2').textContent = (SHOP.usage || [])[1] || '';
 
   function show(which) {
     cur = which;
@@ -1794,6 +1796,8 @@ img, svg { max-width: 100%; }
     var shopRx = $('shopRx');
     if (picks.length) {
       var m = picks[Math.floor(Math.random() * picks.length)];
+      if ($('shopRxUse1')) $('shopRxUse1').textContent = (m.usage || [])[0] || '';
+      if ($('shopRxUse2')) $('shopRxUse2').textContent = (m.usage || [])[1] || '';
       shopRx.hidden = false;
       $('shopRxShop').textContent = SHOP.pharmacy || (SHOP.name ? SHOP.name + ' 薬局' : '');
       setLines($('shopRxName'), $('shopRxName'), fill(m.name) + (m.price ? '　' + m.price : ''), 12, true);

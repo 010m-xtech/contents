@@ -1,0 +1,34 @@
+{
+  "storeName": "南風 日進",
+  "logo": "logo.webp",
+  "logoHeight": 60,
+  "markGold": true,
+  "odds": {
+    "super": 25,
+    "dai": 25,
+    "chu": 25,
+    "sho": 25
+  },
+  "menus": {
+    "super": {
+      "name": "島豆腐のゴーヤチャンプル",
+      "image": "menu_super.webp",
+      "message": "苦みは厄をはらう味。大当たりの日は、島の元気をまるごといただきましょう。"
+    },
+    "dai": {
+      "name": "沖縄そば",
+      "image": "menu_dai.jpg",
+      "message": "大吉の日は、勝負前の腹ごしらえを。煮込んだ三枚肉のように、力が実ります。"
+    },
+    "chu": {
+      "name": "紅芋コロッケ",
+      "image": "menu_chu.jpg",
+      "message": "紫は縁を結ぶ高貴な色。ほくほく甘い一品が、人との出会いを呼び込みます。"
+    },
+    "sho": {
+      "name": "青唐辛子餃子",
+      "image": "menu_sho.jpg",
+      "message": "ほどよい刺激が、気持ちに小さな火をともします。今日の一歩目を軽やかに。"
+    }
+  }
+}

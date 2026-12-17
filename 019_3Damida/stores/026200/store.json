@@ -1,0 +1,38 @@
+{
+  "storeName": "大衆酒場ふくろう",
+  "logo": "logo.webp",
+  "word": "word.webp",
+  "mark": "mark.webp",
+  "markGold": true,
+  "brandPlate": "light",
+  "logoHeight": 46,
+  "wordHeight": 32,
+  "odds": {
+    "super": 25,
+    "dai": 25,
+    "chu": 25,
+    "sho": 25
+  },
+  "menus": {
+    "super": {
+      "name": "海鮮プチぜいたく盛り",
+      "image": "menu_super.jpg",
+      "message": "大当たりの日は、小さなぜいたくを。つぶ立つ赤い宝石が、運気をはじけさせます。"
+    },
+    "dai": {
+      "name": "薩摩赤鶏のお刺身",
+      "image": "menu_dai.jpg",
+      "message": "大吉の日は、勝負前の景気づけを。澄んだうまみで、気持ちをすっと整えましょう。"
+    },
+    "chu": {
+      "name": "秘伝のみそ串カツ",
+      "image": "menu_chu.jpg",
+      "message": "味がしっかり絡み合うように、人との縁も深まります。仲間とわけあうのがおすすめです。"
+    },
+    "sho": {
+      "name": "こぼれ麻婆豆腐",
+      "image": "menu_sho.jpg",
+      "message": "ほどよい熱さと辛さが、気持ちに小さな火をともします。今日の一歩目を軽やかに。"
+    }
+  }
+}

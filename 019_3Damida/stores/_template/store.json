@@ -1,0 +1,36 @@
+{
+  "storeName": "お店の名前",
+  "logo": "logo.png",
+  "word": "",
+  "mark": "",
+  "markGold": true,
+  "brandPlate": "none",
+  "odds": {
+    "super": 5,
+    "dai": 15,
+    "chu": 30,
+    "sho": 50
+  },
+  "menus": {
+    "super": {
+      "name": "超大吉で出るメニュー名",
+      "image": "menu_super.jpg",
+      "message": "ひとこと(省略すると定型文が出ます)"
+    },
+    "dai": {
+      "name": "大吉で出るメニュー名",
+      "image": "menu_dai.jpg",
+      "message": "ひとこと"
+    },
+    "chu": {
+      "name": "中吉で出るメニュー名",
+      "image": "",
+      "message": ""
+    },
+    "sho": {
+      "name": "小吉で出るメニュー名",
+      "image": "",
+      "message": ""
+    }
+  }
+}

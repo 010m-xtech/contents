@@ -1006,7 +1006,7 @@ img, svg { max-width: 100%; }
       var raw = (c.menus || {})[g];
       var arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
       shop.menus[g] = arr.filter(function (x) { return x && x.name; }).map(function (x) {
-        var note = x.note ? lines(x.note) : AUTO[g].replace('{M}', x.name);
+        var note = lines(x.note).trim() ? lines(x.note) : AUTO[g].replace('{M}', x.name);
         var u = [0, 1].map(function (k) { return (x.usage || [])[k] || (c.usage || [])[k] || DEFAULT_USAGE[k]; });
         return { name: x.name, note: note, usage: u, price: x.price || '', photo: x.photo ? base + x.photo : '' };
       });

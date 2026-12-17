@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>ルーレット</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-    <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>ルーレット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
 /* ===== ルーレット UI (専用CSS / Tailwind不使用) =====
    世界観: 黒いガラス + 金の二重罫 + 深紅。盤面(3D)の質感に合わせる */
 :root {
@@ -35,7 +35,7 @@
 html, body { height: 100%; margin: 0; }
 body {
   background: var(--ink); color: var(--text); font-family: var(--f-body);
-  overflow: hidden; touch-action: none; -webkit-font-smoothing: antialiased;
+  overflow: hidden; touch-action: manipulation; -webkit-font-smoothing: antialiased;
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -277,9 +277,37 @@ button { cursor: pointer; }
   100% { opacity: 1; transform: scale(1); filter: none; }
 }
 
-    </style>
+/* 選択肢の名前: 長くても折り返して全文表示 */
+textarea.player-name-input {
+  resize: none; overflow: hidden; display: block; min-height: 40px; height: auto; padding: 9px 12px; line-height: 1.35;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; line-break: strict;
+}
+textarea.player-name-input { color: var(--text); font-family: var(--f-display); }
+textarea.player-name-input { font-size: 16px; letter-spacing: .02em; }
+
+/* iPhone: body の touch-action:none が一覧のスクロールを止めないようにする */
+#setup-view, .player-list, .player-list * { touch-action: pan-y; }
+.player-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+textarea.player-name-input { touch-action: manipulation; }
+#gl, #game-view { touch-action: none; }
+
+/* 選択肢の一覧は NEXT ボタンの上で終わらせる(重なり防止。溢れたときだけスクロール) */
+.setup-inner { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.player-list { padding-bottom: 6px; }
+/* 背の低い画面では見出しを詰めて、一覧の表示領域を確保 */
+@media (max-height: 760px) {
+  .setup-inner { padding-top: max(18px, env(safe-area-inset-top)); gap: 10px; }
+  .hero { padding: 4px 0 0; }
+  .hero .tagline { margin-top: 6px; font-size: 13px; line-height: 1.45; }
+  .hero .hint { margin-top: 4px; font-size: 11px; }
+  .hero .orn { margin-bottom: 0; }
+  .title { font-size: clamp(32px, 10vw, 42px); margin-bottom: 4px; }
+}
+
+</style>
 </head>
 <body>
+<div id="app">
     <!-- 3D ルーレット描画キャンバス -->
     <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none"></canvas>
 
@@ -361,8 +389,9 @@ button { cursor: pointer; }
         </div>
     </div>
 
-    <script src="roulette3d.js"></script>
-    <script>
+</div>
+<script src="roulette3d.js"></script>
+<script>
 
         // ============================================================
         //  ゲームフロー (3D版)
@@ -574,17 +603,86 @@ button { cursor: pointer; }
         //  セットアップ画面
         // ============================================================
 
-        // フードの候補リスト
-        const FOOD_CANDIDATES = [
-            '海老づくしのアヒージョ',
-            '炙りベーコンと半熟味玉のポテトサラダ',
-            '自家製タルタルのチキン南蛮',
-            '砂肝鉄板焼き　葱まみれ',
-            '八戸産　炙りしめ鯖',
-            '熱々鉄板豚バラキムチ炒め',
-            'ごま油香る　和風焼きうどん',
-            'タコと大葉のガーリックライス'
-        ];
+        // ============================================================
+        //  店舗別メニュー (stores.json)
+        //  ・店舗は6桁の店舗コードで判別: ?shop=139270 (または #139270)。指定なし/未登録は 000000(ベース)
+        //  ・メニューは stores.json を書き換えるだけで反映(コードの修正は不要)
+        // ============================================================
+        const BASE_SHOP = '000000';
+        // stores.json を読み込めないとき(ファイルを直接開いた場合など)の予備。通常は使われません。
+        const FALLBACK_STORES = {
+            '000000': { name: 'ベース', initialCount: 6, shuffle: true, items: [
+                { name: 'ネギレバ(2本)', short: 'ネギレバ', priority: true },
+                { name: '鶏刺し盛り合わせ', short: '鶏刺し', priority: true },
+                { name: '砂肝とエリンギのアヒージョ(バケット付き)', short: 'アヒージョ', priority: true },
+                { name: 'つくねピーマン', priority: true },
+                { name: 'アスパラ肉巻き', priority: true },
+                { name: '白せんまい刺し', short: '白せんまい', priority: true },
+                { name: '串焼き盛り合わせ(5本)', short: '串焼き盛り' }, { name: '手羽先' }, { name: 'レバ刺し' }, { name: '牛ハラミ' },
+                { name: 'チキン南蛮　自家製タルタルソース', short: 'チキン南蛮' }, { name: 'ねぎま' },
+                { name: 'せせりポン酢', short: 'せせり' }, { name: 'もつ煮込み' }, { name: '辛もつ鍋' }
+            ] }
+        };
+
+        function getShopCode() {
+            const q = new URLSearchParams(location.search);
+            const raw = (q.get('shop') || q.get('s') || location.hash.replace('#', '') || '').trim();
+            const code = raw.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+            return /^\d{6}$/.test(code) ? code : BASE_SHOP;
+        }
+
+        // 現在の店舗のメニュー設定(loadMenu で確定)
+        let MENU = { code: BASE_SHOP, name: '', initialCount: 6, shuffle: true, items: [], short: {} };
+
+        function normalizeShop(code, shop) {
+            const items = [];
+            const seen = new Set();
+            for (const it of (Array.isArray(shop && shop.items) ? shop.items : [])) {
+                const o = (typeof it === 'string') ? { name: it } : (it || {});
+                const name = String(o.name == null ? '' : o.name).trim();
+                if (!name || seen.has(name)) continue;       // 空・重複は無視
+                seen.add(name);
+                items.push({ name, short: o.short ? String(o.short) : '', priority: !!(o.priority || o.pinned) });
+            }
+            let n = parseInt(shop && shop.initialCount, 10);
+            if (!(n >= 2)) n = 6;
+            n = Math.min(n, 20);
+            const short = {};
+            items.forEach(it => { if (it.short) short[it.name] = it.short; });
+            return { code, name: (shop && shop.name) || '', initialCount: n, shuffle: !(shop && shop.shuffle === false), items, short };
+        }
+
+        async function loadMenu() {
+            let data = null;
+            try {
+                const res = await fetch('stores.json?t=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) data = await res.json();
+            } catch (e) { console.warn('stores.json を読み込めませんでした', e); }
+            if (!data || typeof data !== 'object') data = FALLBACK_STORES;
+            let code = getShopCode();
+            if (!data[code]) { console.warn('店舗コード ' + code + ' は未登録です。ベース(' + BASE_SHOP + ')を使用します'); code = BASE_SHOP; }
+            MENU = normalizeShop(code, data[code] || FALLBACK_STORES[BASE_SHOP]);
+        }
+        const MENU_READY = loadMenu();
+
+        const shuffleArr = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+        // 表示順の決定: 優先(priority)のメニューは上から順に最優先 → 残りは(shuffleなら)ランダム、でなければ上から順
+        let foodPool = [];
+        function buildFoodPool() {
+            const pri = MENU.items.filter(i => i.priority).map(i => i.name);
+            const rest = MENU.items.filter(i => !i.priority).map(i => i.name);
+            foodPool = [...pri, ...(MENU.shuffle ? shuffleArr(rest) : rest)];
+            const initial = foodPool.slice(0, MENU.initialCount);
+            const names = MENU.shuffle ? shuffleArr(initial) : initial;
+            while (names.length < MENU.initialCount) names.push('');     // メニューが足りない分は空白
+            return names;
+        }
+        // 「+」で選択肢を増やすとき: まだ表示されていないメニューを優先順に追加(なければ空白)
+        function nextFoodName(currentNames) {
+            const next = foodPool.find(f => !currentNames.includes(f));
+            return next || '';
+        }
 
         const COLORS = [
             'url(#red-velvet)', 
@@ -594,6 +692,7 @@ button { cursor: pointer; }
             'url(#red-velvet)', 
             'url(#black-metal)'
         ];
+
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -611,15 +710,53 @@ button { cursor: pointer; }
                 el.className = 'player-row';
                 el.innerHTML = `
                     <span class="num">${index + 1}</span>
-                    <input type="text" value="${escapeHtml(p.name)}" class="player-name-input" placeholder="入力..." data-id="${p.id}"/>
+                    <textarea rows="1" class="player-name-input" placeholder="入力..." data-id="${p.id}" enterkeyhint="done" spellcheck="false">${escapeHtml(p.name)}</textarea>
                 `;
                 DOM.playerList.appendChild(el);
             });
 
+            // 長い名前は意味のまとまりで折り返す(助詞の後・文字種の切れ目を優先し、2行をなるべく均等に)
+            const _mc = document.createElement('canvas').getContext('2d');
+            const scriptOf = (c) => /[\u3040-\u309f]/.test(c) ? 'h' : /[\u30a0-\u30ff]/.test(c) ? 'k' : /[\u4e00-\u9fff々]/.test(c) ? 'c' : /[A-Za-z0-9]/.test(c) ? 'a' : 'o';
+            const NG_HEAD = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮー、。,.)）」』!！?？]/;
+            function smartBreak(text, ta) {
+                const cs = getComputedStyle(ta);
+                _mc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                const ls = parseFloat(cs.letterSpacing) || 0;
+                const avail = ta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+                const w = (t) => _mc.measureText(t).width + ls * t.length;
+                if (avail <= 0 || w(text) <= avail) return text;
+                let best = -1, bestScore = Infinity;
+                for (let i = 2; i <= text.length - 2; i++) {
+                    const L = text.slice(0, i), R = text.slice(i);
+                    if (NG_HEAD.test(R[0]) || /^[\s　]$/.test(R[0]) && false) continue;
+                    const wl = w(L.replace(/[\s　]+$/, '')), wr = w(R.replace(/^[\s　]+/, ''));
+                    if (wl > avail || wr > avail) continue;
+                    const a = text[i - 1], b = text[i];
+                    let bonus = 0;
+                    if (/[\s　]/.test(a) || /[\s　]/.test(b)) bonus = 3;
+                    else if (/[のとをにでがはもへや・]/.test(a) && scriptOf(a) === 'h' && scriptOf(b) !== 'h') bonus = 2;
+                    else if (/[のとをにでがはもへや・]/.test(a)) bonus = 1.2;
+                    else if (scriptOf(a) !== scriptOf(b)) bonus = 1;
+                    const score = Math.abs(wl - wr) / avail - bonus * 0.35;
+                    if (score < bestScore) { bestScore = score; best = i; }
+                }
+                if (best < 0) return text;      // どこで切っても収まらない → ブラウザの折り返しに任せる
+                return (text.slice(0, best).replace(/[\s　]+$/, '') + '\n' + text.slice(best).replace(/^[\s　]+/, ''));
+            }
+            // 長い名前は折り返して全文を表示する(高さを内容に合わせる)
+            const autosize = (t) => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };
             document.querySelectorAll('.player-name-input').forEach(input => {
+                const rebreak = () => { input.value = smartBreak(input.value.replace(/[\r\n]+/g, ''), input); autosize(input); };
+                rebreak();
+                requestAnimationFrame(rebreak);
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebreak);
+                input.addEventListener('input', () => { autosize(input); });
+                input.addEventListener('blur', rebreak);
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
                 input.addEventListener('change', (e) => {
                     const player = state.players.find(p => p.id === parseInt(e.target.dataset.id));
-                    if (player) player.name = e.target.value;
+                    if (player) player.name = e.target.value.replace(/[\r\n]+/g, '');
                     calculateSlices();
                 });
             });
@@ -754,20 +891,9 @@ button { cursor: pointer; }
                     const playerIndex = state.players.findIndex(p => p.id === seq.player.id) + 1;
                     
                     // 盤面表示用の短縮名を判定
-                    let displayLabel = seq.player.name || `Player ${playerIndex}`;
-                    // フード用
-                    if (displayLabel === '海老づくしのアヒージョ') displayLabel = 'アヒージョ';
-                    if (displayLabel === '炙りベーコンと半熟味玉のポテトサラダ') displayLabel = 'ポテトサラダ';
-                    if (displayLabel === '自家製タルタルのチキン南蛮') displayLabel = 'チキン南蛮';
-                    if (displayLabel === '砂肝鉄板焼き　葱まみれ') displayLabel = '砂肝鉄板焼き';
-                    if (displayLabel === '八戸産　炙りしめ鯖') displayLabel = '炙りしめ鯖';
-                    if (displayLabel === '熱々鉄板豚バラキムチ炒め') displayLabel = '豚キムチ';
-                    if (displayLabel === 'ごま油香る　和風焼きうどん') displayLabel = '焼うどん';
-                    if (displayLabel === 'タコと大葉のガーリックライス') displayLabel = 'ガーリックライス';
-                    if (displayLabel === '島豆腐のゴーヤチャンプル') displayLabel = 'ゴーヤチャンプル';
-                    if (displayLabel === 'シンプルだしまき玉子') displayLabel = 'だしまき玉子';
-                    if (displayLabel === '長芋ガーリックフライ') displayLabel = 'ガーリックフライ';
-                    if (displayLabel === '沖縄産太もずく') displayLabel = 'もずく';
+                    let displayLabel = seq.player.name || (state.theme === 'フードを決める' ? '' : `Player ${playerIndex}`);   // フードの空きは空白表示
+                    // メニューの短縮名(stores.json の short)
+                    if (MENU.short[displayLabel]) displayLabel = MENU.short[displayLabel];
                     // ドリンク用
                     if (displayLabel === 'プレモル　香るエール') displayLabel = 'プレモル';
                     if (displayLabel === '南国ハイボール') displayLabel = 'ハイボール';
@@ -1129,16 +1255,13 @@ button { cursor: pointer; }
             }
         });
 
-        DOM.increasePlayersBtn.addEventListener('click', () => {
+        DOM.increasePlayersBtn.addEventListener('click', async () => {
             if (state.players.length < 20) {
                 let newName = '';
-                // 「フードを決める」が選ばれている場合、未表示の項目からランダムに補完する
+                // 「フードを決める」では、未表示のメニューを優先順に補完(なければ空白)
                 if (state.theme === 'フードを決める') {
-                    const currentNames = state.players.map(p => p.name);
-                    const availableFoods = FOOD_CANDIDATES.filter(f => !currentNames.includes(f));
-                    if (availableFoods.length > 0) {
-                        newName = availableFoods[Math.floor(Math.random() * availableFoods.length)];
-                    }
+                    await MENU_READY;
+                    newName = nextFoodName(state.players.map(p => p.name));
                 }
                 state.players.push({ id: Date.now(), name: newName, penalties: 0 });
                 renderSetupView();
@@ -1173,7 +1296,7 @@ button { cursor: pointer; }
         style.innerHTML = `@keyframes fadeIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }`;
         document.head.appendChild(style);
 
-        DOM.themeSelect.addEventListener('change', (e) => {
+        DOM.themeSelect.addEventListener('change', async (e) => {
             const value = e.target.value;
             if (value === 'custom') {
                 DOM.customThemeContainer.classList.remove('hidden');
@@ -1183,15 +1306,10 @@ button { cursor: pointer; }
                 state.theme = value;
             }
 
-            // 「フードを決める」が選択された場合の強制設定
+            // 「フードを決める」: stores.json のメニューを初期表示数ぶん設定
             if (value === 'フードを決める') {
-                const shuffled = [...FOOD_CANDIDATES];
-                for (let i = shuffled.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-                }
-                const selectedFoods = shuffled.slice(0, 6);
-                state.players = selectedFoods.map((food, index) => ({ id: index + 1, name: food, penalties: 0 }));
+                await MENU_READY;
+                state.players = buildFoodPool().map((food, index) => ({ id: index + 1, name: food, penalties: 0 }));
             } else {
                 state.players = [
                     { id: 1, name: '', penalties: 0 },
@@ -1221,6 +1339,7 @@ button { cursor: pointer; }
                 document.body.appendChild(m);
             }
         })();
-    </script>
+</script>
+
 </body>
 </html>

@@ -1,0 +1,37 @@
+{
+  "name": "お店の名前",
+  "clinic": "お店の名前 クリニック",
+  "pharmacy": "お店の名前 薬局",
+  "brand": "CLINIC",
+  "capsule": [
+    "店名",
+    "ここ"
+  ],
+  "usage": [
+    "ゆっくり味わって服用",
+    "1回1品（おかわり可）"
+  ],
+  "orderNote": "",
+  "menus": {
+    "A": {
+      "name": "メニューAの名前",
+      "photo": "menuA.webp"
+    },
+    "B": {
+      "name": "メニューBの名前",
+      "photo": "menuB.webp"
+    },
+    "C": {
+      "name": "メニューCの名前",
+      "photo": "menuC.webp"
+    },
+    "D": {
+      "name": "メニューDの名前",
+      "photo": "menuD.webp"
+    },
+    "E": {
+      "name": "メニューEの名前",
+      "photo": "menuE.webp"
+    }
+  }
+}
